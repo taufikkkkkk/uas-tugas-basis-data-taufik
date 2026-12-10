@@ -1,0 +1,2699 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analisis &amp; Perbandingan 6 Aplikasi Basis Data — Taufik Rahman</title>
+  <meta name="description" content="Presentasi interaktif UAS Basis Data: Analisis & Perbandingan 6 Aplikasi Basis Data (MySQL, Oracle, MariaDB, MongoDB, Redis, Apache Cassandra) oleh Taufik Rahman." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23102847'/%3E%3Cellipse cx='16' cy='10' rx='8' ry='3' fill='none' stroke='%2310b981' stroke-width='2.2'/%3E%3Cpath d='M8 10v12c0 1.7 3.6 3 8 3s8-1.3 8-3V10M8 16c0 1.7 3.6 3 8 3s8-1.3 8-3' fill='none' stroke='%23ffffff' stroke-width='2'/%3E%3C/svg%3E" />
+
+  <!-- Optional Google Fonts (gracefully falls back to crisp system fonts offline) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              navy: {
+                50: '#f0f4f9',
+                100: '#dce6f2',
+                200: '#b8cde5',
+                600: '#1c4170',
+                700: '#16345b',
+                800: '#102847',
+                900: '#0b1d35'
+              },
+              emerald: {
+                50: '#ecfdf5',
+                100: '#d1fae5',
+                200: '#a7f3d0',
+                500: '#10b981',
+                600: '#059669',
+                700: '#047857'
+              }
+            },
+            fontFamily: {
+              sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
+              mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+            }
+          }
+        }
+      };
+    }
+  </script>
+
+  <!-- Self-contained styles & offline fallback so everything looks & animates identically offline -->
+  <style>
+    :root {
+      --bg-canvas: #f5f8fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --navy-900: #0b1d35;
+      --navy-800: #102847;
+      --navy-700: #16345b;
+      --navy-600: #1c4170;
+      --navy-100: #dce6f2;
+      --navy-50: #f0f4f9;
+      --emerald-700: #047857;
+      --emerald-600: #059669;
+      --emerald-500: #10b981;
+      --emerald-100: #d1fae5;
+      --emerald-50: #ecfdf5;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --warn-bg: #fff7ed;
+      --warn-border: #fed7aa;
+      --warn-accent: #c2410c;
+      --warn-text: #7c2d12;
+      --danger-600: #dc2626;
+      --danger-50: #fef2f2;
+      --shadow-sm: 0 1px 2px rgba(11, 29, 53, 0.05);
+      --shadow-md: 0 8px 24px -6px rgba(11, 29, 53, 0.08), 0 2px 6px -2px rgba(11, 29, 53, 0.04);
+      --shadow-lg: 0 18px 40px -12px rgba(11, 29, 53, 0.12), 0 4px 12px -4px rgba(11, 29, 53, 0.05);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background-color: var(--bg-canvas);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    code, pre, .font-mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* App Shell */
+    .deck-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(900px 420px at 95% -5%, rgba(16, 185, 129, 0.07), transparent 65%),
+        radial-gradient(800px 420px at 0% 100%, rgba(16, 40, 71, 0.06), transparent 65%),
+        var(--bg-canvas);
+    }
+
+    /* Top Progress Bar */
+    .progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: rgba(16, 40, 71, 0.08);
+      z-index: 60;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 11.11%;
+      background: linear-gradient(90deg, var(--navy-700) 0%, var(--emerald-500) 100%);
+      transition: width 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      border-radius: 0 4px 4px 0;
+    }
+
+    /* Header Bar */
+    .deck-header {
+      position: sticky;
+      top: 5px;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.75rem 1.75rem;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--navy-800);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(16, 40, 71, 0.18);
+    }
+    .brand-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--navy-900);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 0.74rem;
+      color: var(--text-soft);
+      font-weight: 500;
+    }
+
+    /* Slide Dots */
+    .slide-dots {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .slide-dot {
+      height: 8px;
+      width: 8px;
+      border-radius: 999px;
+      border: none;
+      background: #cbd5e1;
+      cursor: pointer;
+      padding: 0;
+      transition: all 0.28s ease;
+    }
+    .slide-dot:hover {
+      background: var(--navy-600);
+    }
+    .slide-dot.active {
+      width: 26px;
+      background: var(--emerald-600);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-shrink: 0;
+    }
+    .slide-counter {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--navy-800);
+      background: var(--navy-50);
+      border: 1px solid var(--navy-100);
+      padding: 0.32rem 0.68rem;
+      border-radius: 8px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.84rem;
+      padding: 0.48rem 0.92rem;
+      border-radius: 10px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+      user-select: none;
+      white-space: nowrap;
+    }
+    .btn:active {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .btn-outline {
+      background: #ffffff;
+      color: var(--navy-800);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-outline:hover:not(:disabled) {
+      background: var(--navy-50);
+      border-color: var(--navy-600);
+    }
+    .btn-navy {
+      background: var(--navy-800);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(16, 40, 71, 0.2);
+    }
+    .btn-navy:hover:not(:disabled) {
+      background: var(--navy-700);
+    }
+    .btn-emerald {
+      background: var(--emerald-600);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.22);
+    }
+    .btn-emerald:hover:not(:disabled) {
+      background: var(--emerald-700);
+    }
+    .btn-danger {
+      background: #dc2626;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.2);
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: #b91c1c;
+    }
+    .btn-soft {
+      background: var(--navy-50);
+      color: var(--navy-800);
+      border-color: var(--navy-100);
+    }
+    .btn-soft:hover:not(:disabled) {
+      background: var(--navy-100);
+    }
+    .btn-sm {
+      font-size: 0.76rem;
+      padding: 0.36rem 0.72rem;
+      border-radius: 8px;
+    }
+
+    /* Main Stage */
+    .deck-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.85rem 1.75rem 0.65rem;
+      width: 100%;
+      max-width: 1380px;
+      margin: 0 auto;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      animation: slideEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .slide.active {
+      display: block;
+    }
+
+    @keyframes slideEnter {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Two-column layout */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.02fr 1.15fr;
+      gap: 1.35rem;
+      align-items: stretch;
+    }
+    @media (max-width: 980px) {
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+      .slide-dots {
+        display: none;
+      }
+    }
+
+    /* Cards & Surfaces */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1.2rem 1.45rem;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+    }
+    .visual-panel {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1.2rem 1.4rem;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Slide Headings */
+    .category-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0.24rem 0.62rem;
+      border-radius: 7px;
+      width: fit-content;
+      margin-bottom: 0.42rem;
+    }
+    .tag-navy {
+      background: var(--navy-50);
+      color: var(--navy-700);
+      border: 1px solid var(--navy-100);
+    }
+    .tag-emerald {
+      background: var(--emerald-50);
+      color: var(--emerald-700);
+      border: 1px solid var(--emerald-100);
+    }
+
+    .slide-title {
+      font-size: clamp(1.5rem, 2.2vw, 1.95rem);
+      font-weight: 800;
+      color: var(--navy-900);
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      margin: 0 0 0.28rem;
+    }
+    .slide-subtitle {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin: 0 0 0.75rem;
+    }
+
+    /* Structured Spec List (Left Column) */
+    .spec-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.46rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .spec-item {
+      display: grid;
+      grid-template-columns: 122px 1fr;
+      gap: 0.65rem;
+      align-items: baseline;
+      padding: 0.42rem 0.72rem;
+      background: var(--surface-soft);
+      border: 1px solid #edf2f7;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      line-height: 1.4;
+    }
+    @media (max-width: 600px) {
+      .spec-item {
+        grid-template-columns: 1fr;
+        gap: 0.15rem;
+      }
+    }
+    .spec-label {
+      font-weight: 700;
+      color: var(--navy-800);
+      font-size: 0.78rem;
+      letter-spacing: 0.01em;
+    }
+    .spec-value {
+      color: #1e293b;
+      font-weight: 500;
+    }
+
+    /* Kotak Khusus Kekurangan */
+    .drawback-box {
+      margin-top: 0.68rem;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-left: 4px solid var(--warn-accent);
+      border-radius: 12px;
+      padding: 0.65rem 0.88rem;
+    }
+    .drawback-title {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--warn-accent);
+      margin-bottom: 0.22rem;
+    }
+    .drawback-text {
+      font-size: 0.82rem;
+      line-height: 1.42;
+      color: var(--warn-text);
+      margin: 0;
+      font-weight: 500;
+    }
+
+    /* Visual Header */
+    .visual-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.7rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .visual-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--navy-900);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .visual-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.22rem 0.58rem;
+      border-radius: 6px;
+      background: var(--emerald-50);
+      color: var(--emerald-700);
+      border: 1px solid var(--emerald-100);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Footer Navigation */
+    .deck-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.55rem 1.75rem 0.72rem;
+      max-width: 1380px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .kbd-hint {
+      font-size: 0.78rem;
+      color: var(--text-soft);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    kbd {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-bottom-width: 2px;
+      border-radius: 6px;
+      padding: 0.1rem 0.42rem;
+      color: var(--navy-800);
+    }
+
+    /* ========== SLIDE 1: COVER ========== */
+    .cover-title {
+      font-size: clamp(2rem, 3.3vw, 2.85rem);
+      font-weight: 800;
+      color: var(--navy-900);
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      margin: 0.4rem 0 0.8rem;
+    }
+    .identity-card {
+      margin-top: auto;
+      background: var(--navy-900);
+      color: #f8fafc;
+      border-radius: 16px;
+      padding: 1.15rem 1.3rem;
+      box-shadow: 0 12px 28px -8px rgba(11, 29, 53, 0.32);
+    }
+    .identity-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.7rem 1rem;
+    }
+    .id-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+    .id-val {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-top: 0.1rem;
+    }
+    .cover-node {
+      cursor: pointer;
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+    .cover-node:hover {
+      filter: drop-shadow(0 6px 12px rgba(11, 29, 53, 0.14));
+    }
+
+    /* SVG Dash Animation */
+    .flow-line {
+      stroke-dasharray: 7 6;
+      animation: dashFlow 1.6s linear infinite;
+    }
+    .flow-line-fast {
+      stroke-dasharray: 6 5;
+      animation: dashFlow 0.7s linear infinite;
+    }
+    @keyframes dashFlow {
+      to {
+        stroke-dashoffset: -26;
+      }
+    }
+
+    /* ========== SLIDE 2: MYSQL PK/FK ========== */
+    .db-table-card {
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    .db-table-head {
+      background: var(--navy-800);
+      color: #ffffff;
+      padding: 0.48rem 0.75rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .db-table-head.emerald-head {
+      background: var(--emerald-700);
+    }
+    .db-row {
+      display: grid;
+      padding: 0.45rem 0.65rem;
+      font-size: 0.76rem;
+      border-top: 1px solid #f1f5f9;
+      align-items: center;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+    .db-row.header-row {
+      background: #f8fafc;
+      font-weight: 700;
+      color: var(--text-soft);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .db-row.selectable {
+      cursor: pointer;
+    }
+    .db-row.selectable:hover {
+      background: var(--navy-50);
+    }
+    .db-row.active-pk {
+      background: #dbeafe;
+      box-shadow: inset 3px 0 0 var(--navy-700);
+      font-weight: 600;
+    }
+    .db-row.active-fk {
+      background: var(--emerald-50);
+      box-shadow: inset 3px 0 0 var(--emerald-600);
+      font-weight: 600;
+    }
+    .key-pill {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      margin-right: 0.25rem;
+    }
+    .pill-pk {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+    }
+    .pill-fk {
+      background: var(--emerald-100);
+      color: var(--emerald-700);
+      border: 1px solid #a7f3d0;
+    }
+
+    /* ========== SLIDE 3: ORACLE SECURITY ========== */
+    .sec-layer {
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      padding: 0.68rem 0.9rem;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      transition: all 0.28s ease;
+      cursor: pointer;
+    }
+    .sec-layer.layer-active {
+      border-color: var(--emerald-500);
+      background: var(--emerald-50);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+    }
+    .sec-layer.layer-blocked {
+      border-color: #ef4444;
+      background: #fef2f2;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.16);
+    }
+    .audit-console {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 11px;
+      padding: 0.65rem 0.85rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      line-height: 1.5;
+      min-height: 76px;
+      max-height: 92px;
+      overflow-y: auto;
+    }
+
+    /* ========== SLIDE 4: MARIADB OPTIMIZER ========== */
+    .opt-stage {
+      flex: 1;
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 0.6rem 0.5rem;
+      text-align: center;
+      transition: all 0.28s ease;
+      position: relative;
+    }
+    .opt-stage.running {
+      border-color: var(--emerald-500);
+      background: var(--emerald-50);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 18px -6px rgba(5, 150, 105, 0.25);
+    }
+    .perf-bar-track {
+      height: 14px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .perf-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ========== SLIDE 5: MONGODB JSON/BSON ========== */
+    .json-viewer {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 14px;
+      padding: 0.95rem 1.1rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      line-height: 1.62;
+      overflow-y: auto;
+      max-height: 270px;
+      border: 1px solid #1e293b;
+    }
+    .json-line {
+      padding: 0.05rem 0.35rem;
+      border-radius: 5px;
+      transition: background 0.4s ease;
+    }
+    .json-line.newly-added {
+      animation: fieldFlash 1.4s ease forwards;
+    }
+    @keyframes fieldFlash {
+      0% { background: rgba(16, 185, 129, 0.38); transform: translateX(6px); }
+      40% { background: rgba(16, 185, 129, 0.22); transform: translateX(0); }
+      100% { background: rgba(16, 185, 129, 0.08); }
+    }
+    .j-key { color: #7dd3fc; }
+    .j-str { color: #6ee7b7; }
+    .j-num { color: #fcd34d; }
+    .j-punct { color: #94a3b8; }
+
+    /* ========== SLIDE 6: REDIS RAM ========== */
+    .ram-cell {
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 0.5rem 0.65rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      transition: all 0.25s ease;
+    }
+    .ram-cell.hit {
+      border-color: var(--emerald-500);
+      background: var(--emerald-50);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+    }
+
+    /* ========== SLIDE 7: CASSANDRA CLUSTER ========== */
+    .cass-node-group {
+      cursor: pointer;
+      transition: opacity 0.25s ease;
+    }
+    .node-pulse {
+      transform-origin: center;
+      animation: subtlePulse 2.2s ease-in-out infinite;
+    }
+    @keyframes subtlePulse {
+      0%, 100% { opacity: 0.22; }
+      50% { opacity: 0.55; }
+    }
+
+    /* ========== SLIDE 8: 3 USE CASE CARDS ========== */
+    .usecase-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+    @media (max-width: 960px) {
+      .usecase-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .usecase-card {
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 1.35rem 1.4rem;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+      cursor: pointer;
+    }
+    .usecase-card:hover, .usecase-card.focused {
+      transform: translateY(-4px);
+      border-color: var(--emerald-500);
+      box-shadow: var(--shadow-lg);
+    }
+    .usecase-icon-box {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .rec-chip {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.24rem 0.62rem;
+      border-radius: 7px;
+      margin: 0.15rem 0.25rem 0.15rem 0;
+    }
+
+    /* ========== SLIDE 9: CLOSING ========== */
+    .summary-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.8rem;
+      padding: 0.8rem 0.95rem;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+    }
+    .summary-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--navy-800);
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Utility Helpers (Offline safe) */
+    .flex-row { display: flex; align-items: center; }
+    .flex-between { display: flex; align-items: center; justify-content: space-between; }
+    .flex-wrap { flex-wrap: wrap; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-3 { gap: 0.75rem; }
+    .mt-2 { margin-top: 0.5rem; }
+    .mt-3 { margin-top: 0.75rem; }
+    .mt-4 { margin-top: 1rem; }
+    .text-xs { font-size: 0.75rem; }
+    .text-sm { font-size: 0.875rem; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="deck-shell">
+    <!-- Top Progress Bar -->
+    <div class="progress-track" role="progressbar" aria-label="Progres Presentasi" aria-valuemin="1" aria-valuemax="9" aria-valuenow="1">
+      <div id="progressFill" class="progress-fill"></div>
+    </div>
+
+    <!-- Sticky Header -->
+    <header class="deck-header">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+            <path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5"></path>
+            <path d="M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Analisis &amp; Perbandingan 6 Aplikasi Basis Data</div>
+          <div class="brand-sub">Tugas UAS Basis Data &bull; Taufik Rahman (25210078)</div>
+        </div>
+      </div>
+
+      <!-- Slide Dot Indicators -->
+      <nav id="slideDots" class="slide-dots" aria-label="Navigasi Slide"></nav>
+
+      <div class="header-actions">
+        <span id="slideCounter" class="slide-counter">01 / 09</span>
+        <button id="btnFullscreen" type="button" class="btn btn-outline btn-sm" title="Layar Penuh (Tekan F)">
+          <svg id="fsIconExpand" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <polyline points="9 21 3 21 3 15"></polyline>
+            <line x1="21" y1="3" x2="14" y2="10"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+          <span id="fsLabel">Fullscreen</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Slide Stage -->
+    <main class="deck-stage">
+
+      <!-- =========================================================
+           SLIDE 1: COVER
+      ========================================================== -->
+      <section class="slide active" data-slide="1" aria-label="Cover">
+        <div class="two-col">
+          <!-- Left: Title & Presenter Identity -->
+          <div class="panel" style="justify-content: space-between; gap: 1.25rem;">
+            <div>
+              <span class="category-tag tag-emerald">Tugas UAS &bull; Basis Data</span>
+              <h1 class="cover-title">Analisis &amp; Perbandingan 6 Aplikasi Basis Data</h1>
+              <p class="slide-subtitle" style="font-size: 0.98rem; margin-bottom: 1.15rem;">
+                Eksplorasi arsitektur, model data, keamanan, performa, serta studi kasus penggunaan sistem basis data <strong>Relasional (RDBMS)</strong> dan <strong>Non-Relasional (NoSQL)</strong>.
+              </p>
+
+              <div class="flex-row flex-wrap gap-2">
+                <span class="category-tag tag-navy" style="margin:0;">3 RDBMS: MySQL &bull; Oracle &bull; MariaDB</span>
+                <span class="category-tag tag-emerald" style="margin:0;">3 NoSQL: MongoDB &bull; Redis &bull; Cassandra</span>
+              </div>
+            </div>
+
+            <!-- Identitas Mahasiswa -->
+            <div class="identity-card">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.75rem; padding-bottom:0.6rem; border-bottom:1px solid rgba(255,255,255,0.12);">
+                <span style="font-size:0.74rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#34d399;">Identitas Presenter</span>
+                <span style="font-size:0.74rem; color:#cbd5e1; font-weight:600;">UAS Basis Data</span>
+              </div>
+              <div class="identity-grid">
+                <div>
+                  <div class="id-label">Nama Lengkap</div>
+                  <div class="id-val">Taufik Rahman</div>
+                </div>
+                <div>
+                  <div class="id-label">NIM</div>
+                  <div class="id-val font-mono">25210078</div>
+                </div>
+                <div>
+                  <div class="id-label">Program Studi</div>
+                  <div class="id-val">S1 Ilmu Komputer — Rombel B</div>
+                </div>
+                <div>
+                  <div class="id-label">Perguruan Tinggi</div>
+                  <div class="id-val">Universitas Bina Bangsa Getsempena</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Interactive Taxonomy Diagram (Relational vs NoSQL) -->
+          <div class="visual-panel">
+            <div class="visual-header">
+              <div class="visual-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.2"><circle cx="12" cy="5" r="3"></circle><circle cx="5" cy="19" r="3"></circle><circle cx="19" cy="19" r="3"></circle><path d="M12 8v4m0 0-5.5 4.5M12 12l5.5 4.5"></path></svg>
+                Peta Taksonomi: Relational vs NoSQL
+              </div>
+              <div class="flex-row gap-2">
+                <button type="button" class="btn btn-soft btn-sm cover-filter" data-filter="all" style="background:#102847;color:#fff;">Semua</button>
+                <button type="button" class="btn btn-soft btn-sm cover-filter" data-filter="rdbms">Relational</button>
+                <button type="button" class="btn btn-soft btn-sm cover-filter" data-filter="nosql">NoSQL</button>
+              </div>
+            </div>
+
+            <div style="width:100%; display:flex; align-items:center; justify-content:center; flex:1;">
+              <svg id="coverTaxonomySvg" viewBox="0 0 640 340" style="width:100%; max-height:335px; height:auto;">
+                <defs>
+                  <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="125%">
+                    <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#0b1d35" flood-opacity="0.09" />
+                  </filter>
+                </defs>
+
+                <!-- Root to Branches -->
+                <path id="pathRdbmsRoot" d="M 320 62 C 320 96, 160 82, 160 116" fill="none" stroke="#16345b" stroke-width="2.5" class="flow-line" />
+                <path id="pathNosqlRoot" d="M 320 62 C 320 96, 480 82, 480 116" fill="none" stroke="#059669" stroke-width="2.5" class="flow-line" />
+
+                <!-- RDBMS to Leaves -->
+                <g class="rdbms-branch">
+                  <path d="M 160 168 C 160 202, 58 194, 58 230" fill="none" stroke="#1c4170" stroke-width="2" class="flow-line" />
+                  <path d="M 160 168 L 160 230" fill="none" stroke="#1c4170" stroke-width="2" class="flow-line" />
+                  <path d="M 160 168 C 160 202, 262 194, 262 230" fill="none" stroke="#1c4170" stroke-width="2" class="flow-line" />
+                </g>
+
+                <!-- NoSQL to Leaves -->
+                <g class="nosql-branch">
+                  <path d="M 480 168 C 480 202, 378 194, 378 230" fill="none" stroke="#10b981" stroke-width="2" class="flow-line" />
+                  <path d="M 480 168 L 480 230" fill="none" stroke="#10b981" stroke-width="2" class="flow-line" />
+                  <path d="M 480 168 C 480 202, 582 194, 582 230" fill="none" stroke="#10b981" stroke-width="2" class="flow-line" />
+                </g>
+
+                <!-- Root Node -->
+                <g filter="url(#cardShadow)">
+                  <rect x="210" y="14" width="220" height="48" rx="12" fill="#0b1d35" />
+                  <text x="320" y="36" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="700">6 Aplikasi Basis Data</text>
+                  <text x="320" y="52" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="600">Klik node untuk langsung ke slide</text>
+                </g>
+
+                <!-- Relational Category Node -->
+                <g class="cover-node rdbms-branch" data-filter-click="rdbms" filter="url(#cardShadow)">
+                  <rect x="60" y="116" width="200" height="52" rx="12" fill="#f0f4f9" stroke="#16345b" stroke-width="2" />
+                  <text x="160" y="138" text-anchor="middle" fill="#0b1d35" font-size="13" font-weight="800">Relational (RDBMS)</text>
+                  <text x="160" y="155" text-anchor="middle" fill="#475569" font-size="10" font-weight="600">Tabel &bull; SQL &bull; ACID Ketat</text>
+                </g>
+
+                <!-- NoSQL Category Node -->
+                <g class="cover-node nosql-branch" data-filter-click="nosql" filter="url(#cardShadow)">
+                  <rect x="380" y="116" width="200" height="52" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2" />
+                  <text x="480" y="138" text-anchor="middle" fill="#047857" font-size="13" font-weight="800">Non-Relational (NoSQL)</text>
+                  <text x="480" y="155" text-anchor="middle" fill="#475569" font-size="10" font-weight="600">Fleksibel &bull; Skala Horizontal</text>
+                </g>
+
+                <!-- 3 RDBMS Leaf Nodes -->
+                <g class="cover-node rdbms-branch" data-jump="2" filter="url(#cardShadow)">
+                  <rect x="12" y="230" width="92" height="74" rx="12" fill="#ffffff" stroke="#1c4170" stroke-width="1.8" />
+                  <rect x="12" y="230" width="92" height="8" rx="4" fill="#16345b" />
+                  <text x="58" y="262" text-anchor="middle" fill="#0b1d35" font-size="12.5" font-weight="800">MySQL</text>
+                  <text x="58" y="278" text-anchor="middle" fill="#64748b" font-size="9.5" font-weight="600">PK / FK Relasi</text>
+                  <text x="58" y="294" text-anchor="middle" fill="#1c4170" font-size="9" font-weight="700">Slide 02 &rarr;</text>
+                </g>
+
+                <g class="cover-node rdbms-branch" data-jump="3" filter="url(#cardShadow)">
+                  <rect x="114" y="230" width="92" height="74" rx="12" fill="#ffffff" stroke="#1c4170" stroke-width="1.8" />
+                  <rect x="114" y="230" width="92" height="8" rx="4" fill="#16345b" />
+                  <text x="160" y="262" text-anchor="middle" fill="#0b1d35" font-size="12.5" font-weight="800">Oracle DB</text>
+                  <text x="160" y="278" text-anchor="middle" fill="#64748b" font-size="9.5" font-weight="600">Enterprise Sec</text>
+                  <text x="160" y="294" text-anchor="middle" fill="#1c4170" font-size="9" font-weight="700">Slide 03 &rarr;</text>
+                </g>
+
+                <g class="cover-node rdbms-branch" data-jump="4" filter="url(#cardShadow)">
+                  <rect x="216" y="230" width="92" height="74" rx="12" fill="#ffffff" stroke="#1c4170" stroke-width="1.8" />
+                  <rect x="216" y="230" width="92" height="8" rx="4" fill="#16345b" />
+                  <text x="262" y="262" text-anchor="middle" fill="#0b1d35" font-size="12.5" font-weight="800">MariaDB</text>
+                  <text x="262" y="278" text-anchor="middle" fill="#64748b" font-size="9.5" font-weight="600">Fast Optimizer</text>
+                  <text x="262" y="294" text-anchor="middle" fill="#1c4170" font-size="9" font-weight="700">Slide 04 &rarr;</text>
+                </g>
+
+                <!-- 3 NoSQL Leaf Nodes -->
+                <g class="cover-node nosql-branch" data-jump="5" filter="url(#cardShadow)">
+                  <rect x="332" y="230" width="92" height="74" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8" />
+                  <rect x="332" y="230" width="92" height="8" rx="4" fill="#059669" />
+                  <text x="378" y="262" text-anchor="middle" fill="#0b1d35" font-size="12.5" font-weight="800">MongoDB</text>
+                  <text x="378" y="278" text-anchor="middle" fill="#64748b" font-size="9.5" font-weight="600">Document JSON</text>
+                  <text x="378" y="294" text-anchor="middle" fill="#059669" font-size="9" font-weight="700">Slide 05 &rarr;</text>
+                </g>
+
+                <g class="cover-node nosql-branch" data-jump="6" filter="url(#cardShadow)">
+                  <rect x="434" y="230" width="92" height="74" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8" />
+                  <rect x="434" y="230" width="92" height="8" rx="4" fill="#059669" />
+                  <text x="480" y="262" text-anchor="middle" fill="#0b1d35" font-size="12.5" font-weight="800">Redis</text>
+                  <text x="480" y="278" text-anchor="middle" fill="#64748b" font-size="9.5" font-weight="600">Key-Value RAM</text>
+                  <text x="480" y="294" text-anchor="middle" fill="#059669" font-size="9" font-weight="700">Slide 06 &rarr;</text>
+                </g>
+
+                <g class="cover-node nosql-branch" data-jump="7" filter="url(#cardShadow)">
+                  <rect x="536" y="230" width="92" height="74" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8" />
+                  <rect x="536" y="230" width="92" height="8" rx="4" fill="#059669" />
+                  <text x="582" y="262" text-anchor="middle" fill="#0b1d35" font-size="12.5" font-weight="800">Cassandra</text>
+                  <text x="582" y="278" text-anchor="middle" fill="#64748b" font-size="9.5" font-weight="600">Wide-Column</text>
+                  <text x="582" y="294" text-anchor="middle" fill="#059669" font-size="9" font-weight="700">Slide 07 &rarr;</text>
+                </g>
+              </svg>
+            </div>
+
+            <div id="coverInsightBox" style="background:var(--navy-50); border:1px solid var(--navy-100); border-radius:11px; padding:0.65rem 0.9rem; font-size:0.82rem; color:var(--navy-800); font-weight:500;">
+              <strong>Ringkasan:</strong> RDBMS unggul pada integritas relasi &amp; transaksi ACID, sedangkan NoSQL dirancang untuk fleksibilitas skema, latensi ultra-rendah, dan ketersediaan terdistribusi.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 2: MySQL (Relational / RDBMS)
+      ========================================================== -->
+      <section class="slide" data-slide="2" aria-label="MySQL">
+        <div class="two-col">
+          <!-- Left: Structured Summary -->
+          <div class="panel">
+            <span class="category-tag tag-navy">Relational / RDBMS &bull; 01</span>
+            <h2 class="slide-title">MySQL</h2>
+            <p class="slide-subtitle">RDBMS open-source paling populer di dunia untuk aplikasi web dan sistem informasi terstruktur.</p>
+
+            <ul class="spec-list">
+              <li class="spec-item">
+                <span class="spec-label">Model Data</span>
+                <span class="spec-value">Relasional (tabel baris &amp; kolom), relasi <strong>PK–FK</strong>, transaksi ACID melalui engine <strong>InnoDB</strong>.</span>
+              </li>
+              <li class="spec-item">
+                <span class="spec-label">Bahasa</span>
+                <span class="spec-value">SQL standar (DDL, DML, DCL); driver luas untuk PHP, Python, Java, Node.js, dan C++.</span>
+              </li>
+              <li class="spec-item">
+                <span class="spec-label">Antarmuka / GUI</span>
+                <span class="spec-value">MySQL Workbench, phpMyAdmin, DBeaver, serta antarmuka CLI <code class="font-mono">mysql</code>.</span>
+              </li>
+              <li class="spec-item">
+                <span class="spec-label">Keamanan</span>
+                <span class="spec-value">Autentikasi <code class="font-mono">caching_sha2_password</code>, enkripsi SSL/TLS, hak akses granular (<code class="font-mono">GRANT/REVOKE</code>).</span>
+              </li>
+              <li class="spec-item">
+                <span class="spec-label">Harga / Lisensi</span>
+                <span class="spec-value">Open-Source gratis (GPLv2 Community Edition) &amp; Enterprise Edition berbayar (Oracle).</span>
+              </li>
+            </ul>
+
+            <div class="drawback-box">
+              <div class="drawback-title">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                Kekurangan Utama
+              </div>
+              <p class="drawback-text">Performa melambat pada query analitik sangat kompleks/skala raksasa, replikasi multi-master native terbatas, dan beberapa fitur keamanan lanjutan terkunci di edisi Enterprise.</p>
+            </div>
+          </div>
+
+          <!-- Right: Interactive PK & FK Relation Animation -->
+          <div class="visual-panel">
+            <div class="visual-header">
+              <div class="visual-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16345b" stroke-width="2.2"><rect x="3" y="4" width="7" height="16" rx="2"></rect><rect x="14" y="4" width="7" height="16" rx="2"></rect><path d="M10 9h4M10 15h4"></path></svg>
+                Animasi Relasi Primary Key &amp; Foreign Key
+              </div>
+              <button id="btnTestFkError" type="button" class="btn btn-outline btn-sm">Uji Integritas FK</button>
+            </div>
+
+            <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:0.65rem;">
+              Klik salah satu baris pada <strong>Tabel Mahasiswa</strong> untuk menyorot relasi <code>PK nim &rarr; FK nim</code> di <strong>Tabel KRS</strong>:
+            </div>
+
+            <!-- Interactive Tables + SVG Overlay -->
+            <div id="mysqlRelationStage" style="position:relative; display:grid; grid-template-columns:1fr 64px 1.18fr; align-items:center; gap:0; flex:1; min-height:225px;">
+              <!-- Tabel Mahasiswa -->
+              <div class="db-table-card" style="z-index:2;">
+                <div class="db-table-head">
+                  <span>Tabel: mahasiswa</span>
+                  <span style="font-size:0.68rem; color:#93c5fd;">Induk (1)</span>
+                </div>
+                <div class="db-row header-row" style="grid-template-columns: 1.15fr 1fr;">
+                  <span>PK nim</span>
+                  <span>nama</span>
+                </div>
+                <div class="db-row selectable active-pk" data-nim="25210078" style="grid-template-columns: 1.15fr 1fr;">
+                  <span class="font-mono"><span class="key-pill pill-pk">PK</span>25210078</span>
+                  <span>Taufik R.</span>
+                </div>
+                <div class="db-row selectable" data-nim="25210042" style="grid-template-columns: 1.15fr 1fr;">
+                  <span class="font-mono"><span class="key-pill pill-pk">PK</span>25210042</span>
+                  <span>Siti Aisyah</span>
+                </div>
+                <div class="db-row selectable" data-nim="25210091" style="grid-template-columns: 1.15fr 1fr;">
+                  <span class="font-mono"><span class="key-pill pill-pk">PK</span>25210091</span>
+                  <span>Budi S.</span>
+                </div>
+              </div>
+
+              <!-- Middle SVG Connector Canvas -->
+              <svg id="mysqlConnectorSvg" viewBox="0 0 64 210" preserveAspectRatio="none" style="width:64px; height:210px; z-index:1; overflow:visible;"></svg>
+
+              <!-- Tabel KRS -->
+              <div class="db-table-card" style="z-index:2;">
+                <div class="db-table-head emerald-head">
+                  <span>Tabel: krs</span>
+                  <span style="font-size:0.68rem; color:#a7f3d0;">Anak (N)</span>
+                </div>
+                <div class="db-row header-row" style="grid-template-columns: 0.72fr 1.18fr 1.1fr;">
+                  <span>id_krs</span>
+                  <span>FK nim</span>
+                  <span>mata_kuliah</span>
+                </div>
+                <div class="db-row krs-row active-fk" data-fk="25210078" style="grid-template-columns: 0.72fr 1.18fr 1.1fr;">
+                  <span class="font-mono">K-01</span>
+                  <span class="font-mono"><span class="key-pill pill-fk">FK</span>25210078</span>
+                  <span>Basis Data</span>
+                </div>
+                <div class="db-row krs-row active-fk" data-fk="25210078" style="grid-template-columns: 0.72fr 1.18fr 1.1fr;">
+                  <span class="font-mono">K-02</span>
+                  <span class="font-mono"><span class="key-pill pill-fk">FK</span>25210078</span>
+                  <span>Struktur Data</span>
+                </div>
+                <div class="db-row krs-row" data-fk="25210042" style="grid-template-columns: 0.72fr 1.18fr 1.1fr;">
+                  <span class="font-mono">K-03</span>
+                  <span class="font-mono"><span class="key-pill pill-fk">FK</span>25210042</span>
+                  <span>Basis Data</span>
+                </div>
+                <div class="db-row krs-row" data-fk="25210091" style="grid-template-columns: 0.72fr 1.18fr 1.1fr;">
+                  <span class="font-mono">K-04</span>
+                  <span class="font-mono"><span class="key-pill pill-fk">FK</span>25210091</span>
+                  <span>Jaringan Komp.</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live SQL Output / FK Integrity Feedback -->
+            <div id="mysqlSqlBox" style="margin-top:0.85rem; background:#0f172a; color:#e2e8f0; border-radius:11px; padding:0.7rem 0.9rem; font-family:'JetBrains Mono',monospace; font-size:0.74rem; line-height:1.5;">
+              <span style="color:#6ee7b7;">SELECT</span> m.nama, k.mata_kuliah <span style="color:#6ee7b7;">FROM</span> mahasiswa m <span style="color:#7dd3fc;">JOIN</span> krs k <span style="color:#6ee7b7;">ON</span> m.nim = k.nim <span style="color:#6ee7b7;">WHERE</span> m.nim = <span style="color:#fcd34d;">'25210078'</span>;
+              <div style="color:#94a3b8; margin-top:0.2rem;">&rarr; 2 mata kuliah ditemukan (Relasi One-to-Many valid).</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 3: Oracle Database (Relational / RDBMS)
+      ========================================================== -->
+      <section class="slide" data-slide="3" aria-label="Oracle Database">
+        <div class="two-col">
+          <!-- Left: Structured Summary -->
+          <div class="panel">
+            <span class="category-tag tag-navy">Relational / RDBMS &bull; 02</span>
+            <h2 class="slide-title">Oracle Database</h2>
+            <p class="slide-subtitle">RDBMS kelas enterprise untuk beban kerja kritis perbankan, pemerintahan, dan korporasi besar.</p>
+
+            <ul class="spec-list">
+              <li class="spec-item">
+                <span class="spec-label">Model Data</span>
+                <span class="spec-value">Multi-model berbasis Relasional (RDBMS, Object-Relational, dukungan JSON &amp; Graph, ACID ketat).</span>
+              </li>
+              <li class="spec-item">
+                <span class="spec-label">Bahasa</span>
+                <span class="spec-value">SQL standar &amp; <strong>PL/SQL</strong> (bahasa prosedural internal); SDK resmi Java, Python, C#, Go, C++.</span>
+              </li>
+              <li class="spec-item">
+                <span class="spec-label">Antarmuka / GUI</span>
+                <span class="spec-value">Oracle SQL Developer, Oracle Enterprise Manager (OEM), dan CLI <code class="font-mono">SQL*Plus</code>.</span>
+              </li>
+              <li class="spec-item">
+                <span class="spec-label">Keamanan</span>
+                <span class="spec-value">Berlapis: <strong>RBAC</strong> &amp; Virtual Private DB, <strong>Unified Audit Trail</strong>, dan <strong>Enkripsi TDE</strong> (AES-256).</span>
+              </li>
+              <li class="spec-item">
+                <span class="spec-label">Harga / Lisensi</span>
+                <span class="spec-value">Komersial proprietary (lisensi per core/user); tersedia edisi Free/XE terbatas untuk pembelajaran.</span>
+              </li>
+            </ul>
+
+            <div class="drawback-box">
+              <div class="drawback-title">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                Kekurangan Utama
+              </div>
+              <p class="drawback-text">Biaya lisensi &amp; dukungan sangat mahal, kebutuhan spesifikasi hardware tinggi, serta administrasi kompleks yang umumnya menuntut DBA berpengalaman.</p>
+            </div>
+          </div>
+
+          <!-- Right: Layered Security Architecture Animation -->
+          <div class="visual-panel">
+            <div class="visual-header">
+              <div class="visual-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                Arsitektur Keamanan Berlapis Oracle
+              </div>
+              <span id="oracleStatusBadge" class="visual-badge">Siap Simulasi</span>
+            </div>
+
+            <!-- Controls -->
+            <div class="flex-row flex-wrap gap-2" style="margin-bottom:0.85rem;">
+              <button id="btnOracleValid" type="button" class="btn btn-emerald btn-sm">Simulasi User Sah (DBA)</button>
+              <button id="btnOracleIntruder" type="button" class="btn btn-danger btn-sm">Simulasi Akses Ilegal</button>
+            </div>
+
+            <!-- 3 Security Layers Stack -->
+            <div style="display:flex; flex-direction:column; gap:0.55rem; flex:1; justify-content:center;">
+              <!-- Layer 1: RBAC -->
+              <div id="oraLayer1" class="sec-layer">
+                <div class="flex-row gap-3">
+                  <div style="width:36px; height:36px; border-radius:10px; background:var(--navy-50); color:var(--navy-800); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:0.82rem; flex-shrink:0;">L1</div>
+                  <div>
+                    <div style="font-weight:700; font-size:0.86rem; color:var(--navy-900);">RBAC (Role-Based Access Control)</div>
+                    <div style="font-size:0.75rem; color:var(--text-muted);">Memverifikasi identitas pengguna &amp; hak akses peran sebelum query dieksekusi.</div>
+                  </div>
+                </div>
+                <span id="oraBadge1" class="visual-badge" style="background:#f1f5f9; color:#475569; border-color:#cbd5e1;">Menunggu</span>
+              </div>
+
+              <!-- Animated Connector Arrow -->
+              <div style="display:flex; justify-content:center; height:14px;">
+                <svg width="24" height="14" viewBox="0 0 24 14"><path d="M12 0v10m-4-4 4 4 4-4" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+
+              <!-- Layer 2: Audit Trail -->
+              <div id="oraLayer2" class="sec-layer">
+                <div class="flex-row gap-3">
+                  <div style="width:36px; height:36px; border-radius:10px; background:var(--navy-50); color:var(--navy-800); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:0.82rem; flex-shrink:0;">L2</div>
+                  <div>
+                    <div style="font-weight:700; font-size:0.86rem; color:var(--navy-900);">Audit Trail (Unified Auditing)</div>
+                    <div style="font-size:0.75rem; color:var(--text-muted);">Merekam jejak waktu, IP, user, dan perintah SQL secara permanen untuk kepatuhan.</div>
+                  </div>
+                </div>
+                <span id="oraBadge2" class="visual-badge" style="background:#f1f5f9; color:#475569; border-color:#cbd5e1;">Menunggu</span>
+              </div>
+
+              <div style="display:flex; justify-content:center; height:14px;">
+                <svg width="24" height="14" viewBox="0 0 24 14"><path d="M12 0v10m-4-4 4 4 4-4" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+
+              <!-- Layer 3: TDE Encryption -->
+              <div id="oraLayer3" class="sec-layer">
+                <div class="flex-row gap-3">
+                  <div style="width:36px; height:36px; border-radius:10px; background:var(--emerald-50); color:var(--emerald-700); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:0.82rem; flex-shrink:0;">L3</div>
+                  <div>
+                    <div style="font-weight:700; font-size:0.86rem; color:var(--navy-900);">Enkripsi TDE (AES-256)</div>
+                    <div id="oraTdeText" style="font-size:0.75rem; color:var(--text-muted);">Mengenkripsi data secara otomatis saat tersimpan di disk (<em>data-at-rest</em>).</div>
+                  </div>
+                </div>
+                <span id="oraBadge3" class="visual-badge" style="background:#f1f5f9; color:#475569; border-color:#cbd5e1;">Terenkripsi</span>
+              </div>
+            </div>
+
+            <!-- Live Audit Log Console -->
+            <div style="margin-top:0.85rem;">
+              <div style="font-size:0.72rem; font-weight:700; color:var(--text-soft); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:0.35rem;">Live Unified Audit Log</div>
+              <div id="oracleAuditLog" class="audit-console">
+                <div><span style="color:#64748b;">[INIT]</span> <span style="color:#34d399;">ORACLE_SEC_ENGINE</span> aktif. Pilih simulasi di atas untuk melihat aliran keamanan berlapis.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 4: MariaDB (Relational / RDBMS)
+      ========================================================== -->
+      <section class="slide" data-slide="4" aria-label="MariaDB">
+        <div class="two-col">
+          <!-- Left: Structured Summary -->
+          <div class="panel">
+            <span class="category-tag tag-navy">Relational / RDBMS &bull; 03</span>
+            <h2 class="slide-title">MariaDB</h2>
+            <p class="slide-subtitle">Fork open-source MySQL yang dikembangkan komunitas dengan fokus optimasi query dan kebebasan lisensi.</p>
+
+            <ul class="spec-list">
+              <li class="spec-item">
+                <span class="spec-label">Model Data</span>
+                <span class="spec-value">Relasional multi-engine (InnoDB, <strong>Aria</strong>, ColumnStore, MyRocks) dengan dukungan transaksi ACID.</span>
+              </li>
+              <li class="spec-item">
+                <span class="spec-label">Bahasa</span>
+                <span class="spec-value">SQL (kompatibel tinggi dengan sintaks MySQL); konektor resmi PHP, Python, Java, C, Node.js.</span>
+              </li>
+              <li class="spec-item">
+                <span class="spec-label">Antarmuka / GUI</span>
+                <span class="spec-value">HeidiSQL, DBeaver, phpMyAdmin, dan CLI <code class="font-mono">mariadb</code>.</span>
+              </li>
+              <li class="spec-item">
+                <span class="spec-label">Keamanan</span>
+                <span class="spec-value">Autentikasi Ed25519/PAM, enkripsi data-at-rest (tablespace &amp; log) di edisi Community, TLS/SSL.</span>
+              </li>
+              <li class="spec-item">
+                <span class="spec-label">Harga / Lisensi</span>
+                <span class="spec-value">100% Open-Source (GPLv2 Community Server gratis) &amp; MariaDB Enterprise Subscription.</span>
+              </li>
+            </ul>
+
+            <div class="drawback-box">
+              <div class="drawback-title">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                Kekurangan Utama
+              </div>
+              <p class="drawback-text">Mulai muncul perbedaan fitur &amp; kompatibilitas dengan MySQL versi terbaru (8.x), serta opsi layanan cloud terkelola masih lebih sedikit dibanding MySQL.</p>
+            </div>
+          </div>
+
+          <!-- Right: Query Optimizer Flow & Performance Comparison Bars -->
+          <div class="visual-panel">
+            <div class="visual-header">
+              <div class="visual-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                Alur Query Optimizer &amp; Perbandingan Performa
+              </div>
+              <button id="btnRunOptimizer" type="button" class="btn btn-navy btn-sm">Jalankan Optimizer</button>
+            </div>
+
+            <!-- Pipeline Flow -->
+            <div>
+              <div style="font-size:0.75rem; font-weight:700; color:var(--text-soft); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.5rem;">1. Pipeline Eksekusi Query MariaDB</div>
+              <div style="display:flex; align-items:center; gap:0.45rem;">
+                <div id="opt1" class="opt-stage running">
+                  <div style="font-size:0.68rem; font-weight:800; color:var(--emerald-700);">STEP 1</div>
+                  <div style="font-size:0.78rem; font-weight:700; color:var(--navy-900); margin-top:2px;">SQL Parser</div>
+                  <div style="font-size:0.68rem; color:var(--text-soft);">Cek Sintaks</div>
+                </div>
+                <span style="color:#94a3b8; font-weight:700;">&rarr;</span>
+                <div id="opt2" class="opt-stage">
+                  <div style="font-size:0.68rem; font-weight:800; color:var(--emerald-700);">STEP 2</div>
+                  <div style="font-size:0.78rem; font-weight:700; color:var(--navy-900); margin-top:2px;">Optimizer</div>
+                  <div style="font-size:0.68rem; color:var(--text-soft);">Pilih Indeks</div>
+                </div>
+                <span style="color:#94a3b8; font-weight:700;">&rarr;</span>
+                <div id="opt3" class="opt-stage">
+                  <div style="font-size:0.68rem; font-weight:800; color:var(--emerald-700);">STEP 3</div>
+                  <div style="font-size:0.78rem; font-weight:700; color:var(--navy-900); margin-top:2px;">Thread Pool</div>
+                  <div style="font-size:0.68rem; color:var(--text-soft);">Antrean Paralel</div>
+                </div>
+                <span style="color:#94a3b8; font-weight:700;">&rarr;</span>
+                <div id="opt4" class="opt-stage">
+                  <div style="font-size:0.68rem; font-weight:800; color:var(--emerald-700);">STEP 4</div>
+                  <div style="font-size:0.78rem; font-weight:700; color:var(--navy-900); margin-top:2px;">Engine Aria</div>
+                  <div style="font-size:0.68rem; color:var(--text-soft);">Hasil Cepat</div>
+                </div>
+              </div>
+              <div id="optDesc" style="margin-top:0.55rem; font-size:0.78rem; color:var(--navy-800); background:var(--navy-50); border:1px solid var(--navy-100); border-radius:9px; padding:0.48rem 0.75rem;">
+                <strong>Cost-Based Optimizer</strong> mengevaluasi rencana eksekusi tercepat (Hash Join &amp; Subquery Cache) sebelum menyentuh disk.
+              </div>
+            </div>
+
+            <!-- Performance Comparison Bars -->
+            <div style="margin-top:1rem; padding-top:0.9rem; border-top:1px solid var(--border);">
+              <div class="flex-between flex-wrap gap-2" style="margin-bottom:0.65rem;">
+                <div style="font-size:0.75rem; font-weight:700; color:var(--text-soft); text-transform:uppercase; letter-spacing:0.05em;">2. Simulasi Throughput Relatif</div>
+                <div class="flex-row gap-2">
+                  <button type="button" class="btn btn-soft btn-sm maria-bench" data-bench="concurrency" style="background:#059669;color:#fff;">Koneksi Tinggi</button>
+                  <button type="button" class="btn btn-soft btn-sm maria-bench" data-bench="subquery">Subquery Kompleks</button>
+                </div>
+              </div>
+
+              <div style="display:flex; flex-direction:column; gap:0.72rem;">
+                <div>
+                  <div class="flex-between" style="font-size:0.78rem; margin-bottom:0.25rem;">
+                    <span style="font-weight:700; color:var(--emerald-700);">MariaDB (Thread Pool + Optimizer)</span>
+                    <span id="mariaVal1" class="font-mono font-bold" style="color:var(--emerald-700);">94% (18.400 QPS)</span>
+                  </div>
+                  <div class="perf-bar-track">
+                    <div id="mariaBar1" class="perf-bar-fill" style="width:94%; background:linear-gradient(90deg, #059669, #10b981);"></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex-between" style="font-size:0.78rem; margin-bottom:0.25rem;">
+                    <span style="font-weight:700; color:var(--navy-800);">RDBMS Standar (Tanpa Thread Pool)</span>
+                    <span id="mariaVal2" class="font-mono font-bold" style="color:var(--navy-800);">66% (12.900 QPS)</span>
+                  </div>
+                  <div class="perf-bar-track">
+                    <div id="mariaBar2" class="perf-bar-fill" style="width:66%; background:linear-gradient(90deg, #102847, #1c4170);"></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex-between" style="font-size:0.78rem; margin-bottom:0.25rem;">
+                    <span style="font-weight:600; color:var(--text-muted);">Query Tanpa Optimasi Indeks</span>
+                    <span id="mariaVal3" class="font-mono font-semibold" style="color:var(--text-muted);">28% (5.400 QPS)</span>
+                  </div>
+                  <div class="perf-bar-track">
+                    <div id="mariaBar3" class="perf-bar-fill" style="width:28%; background:#94a3b8;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 5: MongoDB (NoSQL Document)
+      ========================================================== -->
+      <section class="slide" data-slide="5" aria-label="MongoDB">
+        <div class="two-col">
+          <!-- Left: Structured Summary -->
+          <div class="panel">
+            <span class="category-tag tag-emerald">NoSQL Document &bull; 04</span>
+            <h2 class="slide-title">MongoDB</h2>
+            <p class="slide-subtitle">Basis data NoSQL berbasis dokumen JSON/BSON yang sangat fleksibel untuk pengembangan aplikasi modern yang cepat berubah.</p>
+
+            <ul class="spec-list">
+              <li class="spec-item">
+                <span class="spec-label">Model Data</span>
+                <span class="spec-value">Document-oriented (koleksi dokumen <strong>JSON / BSON</strong>, skema dinamis / <em>schema-less</em>).</span>
+              </li>
+              <li class="spec-item">
+                <span class="spec-label">Bahasa</span>
+                <span class="spec-value">MQL (MongoDB Query Language) &amp; Aggregation Pipeline; native untuk JS/Node.js, Python, Java, Go.</span>
+              </li>
+              <li class="spec-item">
+                <span class="spec-label">Antarmuka / GUI</span>
+                <span class="spec-value">MongoDB Compass (GUI desktop resmi), MongoDB Atlas Web UI, dan CLI <code class="font-mono">mongosh</code>.</span>
+              </li>
+              <li class="spec-item">
+                <span class="spec-label">Keamanan</span>
+                <span class="spec-value">Autentikasi SCRAM-SHA-256, RBAC, enkripsi TLS/SSL, serta Client-Side Field Level Encryption.</span>
+              </li>
+              <li class="spec-item">
+                <span class="spec-label">Harga / Lisensi</span>
+                <span class="spec-value">Community Edition gratis (lisensi SSPL) &amp; MongoDB Atlas Cloud (Free Tier hingga Enterprise berbayar).</span>
+              </li>
+            </ul>
+
+            <div class="drawback-box">
+              <div class="drawback-title">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                Kekurangan Utama
+              </div>
+              <p class="drawback-text">Konsumsi RAM dan ruang disk lebih boros karena nama field berulang di tiap dokumen, serta operasi JOIN kompleks antar koleksi kurang efisien dibanding RDBMS.</p>
+            </div>
+          </div>
+
+          <!-- Right: Interactive Dynamic JSON/BSON Document Builder -->
+          <div class="visual-panel">
+            <div class="visual-header">
+              <div class="visual-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                Dokumen JSON / BSON Dinamis
+              </div>
+              <span id="mongoBsonSize" class="visual-badge font-mono">BSON: 118 bytes</span>
+            </div>
+
+            <!-- Preset Dynamic Field Buttons -->
+            <div class="flex-row flex-wrap gap-2" style="margin-bottom:0.75rem;">
+              <button type="button" class="btn btn-emerald btn-sm mongo-add-btn" data-key="ipk" data-type="number" data-val="3.92">+ Tambah <code>ipk</code></button>
+              <button type="button" class="btn btn-navy btn-sm mongo-add-btn" data-key="minat" data-type="array" data-val='["Basis Data", "AI", "Web"]'>+ Tambah <code>minat[]</code></button>
+              <button type="button" class="btn btn-soft btn-sm mongo-add-btn" data-key="status_aktif" data-type="bool" data-val="true">+ Tambah <code>status_aktif</code></button>
+              <button id="btnMongoReset" type="button" class="btn btn-outline btn-sm">Reset</button>
+            </div>
+
+            <!-- Live JSON Document Display -->
+            <div id="mongoJsonViewer" class="json-viewer" aria-live="polite"></div>
+
+            <!-- Custom Field Mini Form -->
+            <div style="display:grid; grid-template-columns:1fr 1fr auto; gap:0.45rem; margin-top:0.75rem;">
+              <input id="mongoCustomKey" type="text" placeholder="Nama field (mis. kota)" style="border:1.5px solid var(--border-strong); border-radius:9px; padding:0.42rem 0.65rem; font-size:0.8rem; font-family:'JetBrains Mono',monospace; outline:none;" />
+              <input id="mongoCustomVal" type="text" placeholder="Nilai (mis. Banda Aceh)" style="border:1.5px solid var(--border-strong); border-radius:9px; padding:0.42rem 0.65rem; font-size:0.8rem; outline:none;" />
+              <button id="btnMongoCustomAdd" type="button" class="btn btn-emerald btn-sm">Sisipkan</button>
+            </div>
+
+            <!-- BSON Feedback Bar -->
+            <div id="mongoStatusMsg" style="margin-top:0.65rem; background:var(--emerald-50); border:1px solid var(--emerald-100); border-radius:10px; padding:0.52rem 0.8rem; font-size:0.78rem; color:var(--emerald-700); font-weight:600;">
+              Skema Dinamis Aktif: Klik tombol di atas untuk menambah field baru langsung tanpa perintah <code>ALTER TABLE</code>.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 6: Redis (NoSQL Key-Value)
+      ========================================================== -->
+      <section class="slide" data-slide="6" aria-label="Redis">
+        <div class="two-col">
+          <!-- Left: Structured Summary -->
+          <div class="panel">
+            <span class="category-tag tag-emerald">NoSQL Key-Value &bull; 05</span>
+            <h2 class="slide-title">Redis</h2>
+            <p class="slide-subtitle">Penyimpanan struktur data <em>in-memory</em> (RAM) berkecepatan ekstrem untuk caching, sesi login, dan antrean real-time.</p>
+
+            <ul class="spec-list">
+              <li class="spec-item">
+                <span class="spec-label">Model Data</span>
+                <span class="spec-value">Key-Value <strong>In-Memory (RAM)</strong> mendukung String, Hash, List, Set, Sorted Set, dan Stream.</span>
+              </li>
+              <li class="spec-item">
+                <span class="spec-label">Bahasa</span>
+                <span class="spec-value">Perintah Redis (<code class="font-mono">GET</code>, <code class="font-mono">SET</code>, <code class="font-mono">EXPIRE</code>); klien tersedia untuk Python, Node.js, Go, Java, PHP.</span>
+              </li>
+              <li class="spec-item">
+                <span class="spec-label">Antarmuka / GUI</span>
+                <span class="spec-value">Redis Insight (GUI visual resmi) serta antarmuka terminal cepat <code class="font-mono">redis-cli</code>.</span>
+              </li>
+              <li class="spec-item">
+                <span class="spec-label">Keamanan</span>
+                <span class="spec-value">Access Control List (ACL), autentikasi password, enkripsi TLS/SSL, serta <em>protected-mode</em>.</span>
+              </li>
+              <li class="spec-item">
+                <span class="spec-label">Harga / Lisensi</span>
+                <span class="spec-value">Gratis penggunaan mandiri (dual-license RSALv2 / SSPLv1) &amp; Redis Enterprise / Cloud berbayar.</span>
+              </li>
+            </ul>
+
+            <div class="drawback-box">
+              <div class="drawback-title">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                Kekurangan Utama
+              </div>
+              <p class="drawback-text">Kapasitas dibatasi ukuran RAM yang relatif mahal, berisiko kehilangan data terbaru jika server mati mendadak sebelum snapshot RDB/AOF, dan tidak cocok untuk query relasional.</p>
+            </div>
+          </div>
+
+          <!-- Right: In-Memory RAM & Sub-Millisecond Latency Animation -->
+          <div class="visual-panel">
+            <div class="visual-header">
+              <div class="visual-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                Simulasi In-Memory RAM (Latensi &lt; 1 ms)
+              </div>
+              <span id="redisLatencyPill" class="visual-badge font-mono" style="font-size:0.8rem;">0.28 ms</span>
+            </div>
+
+            <!-- Interactive Action Buttons -->
+            <div class="flex-row flex-wrap gap-2" style="margin-bottom:0.75rem;">
+              <button id="btnRedisHit" type="button" class="btn btn-emerald btn-sm">GET session:25210078 (RAM Hit)</button>
+              <button id="btnRedisMiss" type="button" class="btn btn-navy btn-sm">GET laporan:uas (Disk Miss &rarr; Cache)</button>
+            </div>
+
+            <!-- SVG RAM vs Disk Path -->
+            <svg viewBox="0 0 560 182" style="width:100%; height:auto; max-height:178px;">
+              <!-- Paths -->
+              <path id="redisRamPath" d="M 118 88 C 185 88, 190 48, 268 48" fill="none" stroke="#10b981" stroke-width="3.2" class="flow-line-fast" />
+              <path id="redisDiskPath" d="M 118 98 C 185 98, 190 138, 268 138" fill="none" stroke="#94a3b8" stroke-width="2.2" stroke-dasharray="5 5" />
+
+              <!-- Animated Packet Dot -->
+              <circle id="redisPacket" cx="118" cy="88" r="6" fill="#059669" opacity="0" />
+
+              <!-- Client Box -->
+              <rect x="12" y="56" width="106" height="72" rx="12" fill="#0b1d35" />
+              <text x="65" y="88" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">Aplikasi</text>
+              <text x="65" y="106" text-anchor="middle" fill="#6ee7b7" font-size="10" font-family="JetBrains Mono">Client Request</text>
+
+              <!-- Redis RAM Box -->
+              <rect id="redisRamBox" x="268" y="12" width="280" height="72" rx="13" fill="#ecfdf5" stroke="#059669" stroke-width="2.2" />
+              <text x="284" y="40" fill="#047857" font-size="12.5" font-weight="800">Redis In-Memory (RAM)</text>
+              <text x="284" y="61" fill="#065f46" font-size="10" font-weight="600">Akses RAM langsung, tanpa disk</text>
+              <rect x="472" y="34" width="64" height="26" rx="7" fill="#059669" />
+              <text x="504" y="51" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="800" font-family="JetBrains Mono">&lt; 1 ms</text>
+
+              <!-- Disk DB Box -->
+              <rect id="redisDiskBox" x="268" y="102" width="280" height="68" rx="13" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.8" />
+              <text x="284" y="130" fill="#334155" font-size="12" font-weight="700">Database Disk (SSD / HDD)</text>
+              <text x="284" y="150" fill="#64748b" font-size="10" font-weight="500">I/O disk lebih lambat dari RAM</text>
+              <rect x="472" y="122" width="64" height="26" rx="7" fill="#64748b" />
+              <text x="504" y="139" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="700" font-family="JetBrains Mono">~42 ms</text>
+            </svg>
+
+            <!-- RAM Key-Value Slots -->
+            <div style="display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:0.55rem; margin-top:0.55rem;">
+              <div id="ramSlot1" class="ram-cell hit">
+                <div style="color:var(--emerald-700); font-weight:700;">session:25210078</div>
+                <div style="color:#334155; margin-top:2px;">"Taufik Rahman"</div>
+                <div style="font-size:0.64rem; color:var(--text-soft); margin-top:3px;">TTL: 3580s &bull; RAM</div>
+              </div>
+              <div id="ramSlot2" class="ram-cell">
+                <div style="color:var(--navy-800); font-weight:700;">rate:api:login</div>
+                <div style="color:#334155; margin-top:2px;">"14 req/min"</div>
+                <div style="font-size:0.64rem; color:var(--text-soft); margin-top:3px;">TTL: 48s &bull; RAM</div>
+              </div>
+              <div id="ramSlot3" class="ram-cell">
+                <div id="ramSlot3Key" style="color:var(--text-soft); font-weight:700;">laporan:uas</div>
+                <div id="ramSlot3Val" style="color:#94a3b8; margin-top:2px;">(belum di-cache)</div>
+                <div id="ramSlot3Ttl" style="font-size:0.64rem; color:var(--text-soft); margin-top:3px;">Status: Empty</div>
+              </div>
+            </div>
+
+            <div id="redisLog" style="margin-top:0.65rem; background:#0f172a; color:#e2e8f0; border-radius:10px; padding:0.58rem 0.85rem; font-family:'JetBrains Mono',monospace; font-size:0.74rem;">
+              <span style="color:#34d399;">CACHE HIT</span> &bull; GET session:25210078 &rarr; "Taufik Rahman" dalam <strong style="color:#6ee7b7;">0.28 ms</strong>!
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 7: Apache Cassandra (NoSQL Wide-Column)
+      ========================================================== -->
+      <section class="slide" data-slide="7" aria-label="Apache Cassandra">
+        <div class="two-col">
+          <!-- Left: Structured Summary -->
+          <div class="panel">
+            <span class="category-tag tag-emerald">NoSQL Wide-Column &bull; 06</span>
+            <h2 class="slide-title">Apache Cassandra</h2>
+            <p class="slide-subtitle">Basis data terdistribusi arsitektur <em>peer-to-peer ring</em> dengan ketersediaan tinggi tanpa titik kegagalan tunggal.</p>
+
+            <ul class="spec-list">
+              <li class="spec-item">
+                <span class="spec-label">Model Data</span>
+                <span class="spec-value">Wide-Column Store terdistribusi (arsitektur ring <em>masterless</em>, replikasi otomatis antar node).</span>
+              </li>
+              <li class="spec-item">
+                <span class="spec-label">Bahasa</span>
+                <span class="spec-value"><strong>CQL</strong> (Cassandra Query Language — sintaks mirip SQL); driver Java, Python, Node.js, Go, C++.</span>
+              </li>
+              <li class="spec-item">
+                <span class="spec-label">Antarmuka / GUI</span>
+                <span class="spec-value">DataStax Studio / DevCenter, DBeaver, serta antarmuka CLI <code class="font-mono">cqlsh</code>.</span>
+              </li>
+              <li class="spec-item">
+                <span class="spec-label">Keamanan</span>
+                <span class="spec-value">Autentikasi internal/LDAP, RBAC, enkripsi client-to-node &amp; node-to-node via SSL/TLS.</span>
+              </li>
+              <li class="spec-item">
+                <span class="spec-label">Harga / Lisensi</span>
+                <span class="spec-value">100% Open-Source gratis (Apache License 2.0) untuk skala riset hingga produksi enterprise.</span>
+              </li>
+            </ul>
+
+            <div class="drawback-box">
+              <div class="drawback-title">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                Kekurangan Utama
+              </div>
+              <p class="drawback-text">Tidak mendukung operasi JOIN &amp; subquery, konsistensi default bersifat <em>eventual consistency</em> (bukan ACID ketat penuh), dan desain tabel harus mengikuti pola query.</p>
+            </div>
+          </div>
+
+          <!-- Right: Interactive 4-Node Cluster & Failover Simulation -->
+          <div class="visual-panel">
+            <div class="visual-header">
+              <div class="visual-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.2"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="3" r="2" fill="#059669"></circle><circle cx="21" cy="12" r="2" fill="#059669"></circle><circle cx="12" cy="21" r="2" fill="#059669"></circle><circle cx="3" cy="12" r="2" fill="#059669"></circle></svg>
+                Simulasi Cluster 4 Node (No SPOF)
+              </div>
+              <span id="cassUptimeBadge" class="visual-badge">4/4 Node Aktif &bull; 100% Uptime</span>
+            </div>
+
+            <!-- Interactive Buttons -->
+            <div class="flex-row flex-wrap gap-2" style="margin-bottom:0.5rem;">
+              <button id="btnKillNode" type="button" class="btn btn-danger btn-sm">Simulasi Node Mati</button>
+              <button id="btnRestoreNodes" type="button" class="btn btn-emerald btn-sm">Pulihkan Semua Node</button>
+              <span style="font-size:0.74rem; color:var(--text-soft); margin-left:auto;">Klik node untuk toggle manual</span>
+            </div>
+
+            <!-- SVG 4-Node Ring Topology -->
+            <div style="display:flex; justify-content:center; align-items:center; flex:1;">
+              <svg id="cassandraSvg" viewBox="0 0 540 245" style="width:100%; max-height:245px; height:auto;">
+                <!-- Client Node on Left -->
+                <rect x="12" y="92" width="102" height="60" rx="12" fill="#0b1d35" />
+                <text x="63" y="118" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="800">Client App</text>
+                <text x="63" y="135" text-anchor="middle" fill="#6ee7b7" font-size="9.5" font-family="JetBrains Mono">Read / Write</text>
+
+                <!-- Dynamic Active Route from Client to Coordinator Node -->
+                <path id="cassClientRoute" d="M 114 122 Q 170 122, 212 122" fill="none" stroke="#10b981" stroke-width="3.2" class="flow-line-fast" />
+
+                <!-- Ring Circle Background -->
+                <circle cx="356" cy="122" r="82" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 5" />
+
+                <!-- Replication Links between 4 nodes (rendered dynamically by JS) -->
+                <g id="cassLinksGroup"></g>
+
+                <!-- Center Ring Label -->
+                <text x="356" y="116" text-anchor="middle" fill="#0b1d35" font-size="11" font-weight="800">P2P RING</text>
+                <text x="356" y="132" text-anchor="middle" fill="#059669" font-size="9.5" font-weight="700" font-family="JetBrains Mono">RF = 3</text>
+
+                <!-- 4 Interactive Nodes: N1(Left:274,122), N2(Top:356,40), N3(Right:438,122), N4(Bottom:356,204) -->
+                <g id="cassNode0" class="cass-node-group" data-node="0" transform="translate(274,122)">
+                  <circle r="31" fill="#10b981" class="node-pulse"></circle>
+                  <circle class="node-circle" r="24" fill="#ffffff" stroke="#059669" stroke-width="3"></circle>
+                  <text y="-2" text-anchor="middle" fill="#0b1d35" font-size="11" font-weight="800">Node 1</text>
+                  <text class="node-status-txt" y="11" text-anchor="middle" fill="#059669" font-size="8.5" font-weight="700">ONLINE</text>
+                </g>
+
+                <g id="cassNode1" class="cass-node-group" data-node="1" transform="translate(356,40)">
+                  <circle r="31" fill="#10b981" class="node-pulse"></circle>
+                  <circle class="node-circle" r="24" fill="#ffffff" stroke="#059669" stroke-width="3"></circle>
+                  <text y="-2" text-anchor="middle" fill="#0b1d35" font-size="11" font-weight="800">Node 2</text>
+                  <text class="node-status-txt" y="11" text-anchor="middle" fill="#059669" font-size="8.5" font-weight="700">ONLINE</text>
+                </g>
+
+                <g id="cassNode2" class="cass-node-group" data-node="2" transform="translate(438,122)">
+                  <circle r="31" fill="#10b981" class="node-pulse"></circle>
+                  <circle class="node-circle" r="24" fill="#ffffff" stroke="#059669" stroke-width="3"></circle>
+                  <text y="-2" text-anchor="middle" fill="#0b1d35" font-size="11" font-weight="800">Node 3</text>
+                  <text class="node-status-txt" y="11" text-anchor="middle" fill="#059669" font-size="8.5" font-weight="700">ONLINE</text>
+                </g>
+
+                <g id="cassNode3" class="cass-node-group" data-node="3" transform="translate(356,204)">
+                  <circle r="31" fill="#10b981" class="node-pulse"></circle>
+                  <circle class="node-circle" r="24" fill="#ffffff" stroke="#059669" stroke-width="3"></circle>
+                  <text y="-2" text-anchor="middle" fill="#0b1d35" font-size="11" font-weight="800">Node 4</text>
+                  <text class="node-status-txt" y="11" text-anchor="middle" fill="#059669" font-size="8.5" font-weight="700">ONLINE</text>
+                </g>
+              </svg>
+            </div>
+
+            <!-- Live Failover Explanation Box -->
+            <div id="cassStatusBox" style="background:var(--emerald-50); border:1px solid var(--emerald-100); border-radius:11px; padding:0.65rem 0.9rem; font-size:0.8rem; color:var(--emerald-700); font-weight:600;">
+              Jalur Normal: Client mengirim data ke <strong>Node 1</strong> lalu direplikasi otomatis ke <strong>Node 2 &amp; Node 3</strong>. Klik <em>Simulasi Node Mati</em> untuk menguji failover!
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 8: REKOMENDASI KASUS PENGGUNAAN (3 KARTU)
+      ========================================================== -->
+      <section class="slide" data-slide="8" aria-label="Rekomendasi Kasus Penggunaan">
+        <div style="display:flex; flex-direction:column; gap:1.15rem;">
+          <div class="flex-between flex-wrap gap-3">
+            <div>
+              <span class="category-tag tag-navy">Sintesis &amp; Implementasi Industri</span>
+              <h2 class="slide-title" style="margin-bottom:0.2rem;">Rekomendasi Kasus Penggunaan</h2>
+              <p class="slide-subtitle" style="margin:0;">Pemilihan aplikasi basis data yang tepat berdasarkan karakteristik beban kerja, keamanan, dan ketersediaan.</p>
+            </div>
+            <div style="font-size:0.78rem; color:var(--text-soft); background:#ffffff; border:1px solid var(--border); padding:0.42rem 0.8rem; border-radius:10px; font-weight:600;">
+              Tip: Klik kartu untuk menyorot saat presentasi
+            </div>
+          </div>
+
+          <!-- 3 Side-by-Side Cards -->
+          <div class="usecase-grid">
+            <!-- Card 1: Website -->
+            <article class="usecase-card focused" data-uc="1">
+              <div class="flex-between">
+                <div class="usecase-icon-box" style="background:var(--navy-50); color:var(--navy-800);">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                </div>
+                <span class="category-tag tag-navy" style="margin:0;">Sektor 01</span>
+              </div>
+
+              <div>
+                <h3 style="font-size:1.15rem; font-weight:800; color:var(--navy-900); margin:0 0 0.35rem;">Website &amp; Portal Web</h3>
+                <div style="margin-bottom:0.5rem;">
+                  <span class="rec-chip" style="background:var(--navy-800); color:#fff;">MySQL / MariaDB</span>
+                  <span class="rec-chip" style="background:var(--emerald-50); color:var(--emerald-700); border:1px solid var(--emerald-200);">+ Redis Cache</span>
+                  <span class="rec-chip" style="background:#f1f5f9; color:#334155;">MongoDB (CMS)</span>
+                </div>
+              </div>
+
+              <div style="font-size:0.86rem; color:#334155; line-height:1.55; flex:1;">
+                <p style="margin:0 0 0.55rem;"><strong>Alasan Pemilihan:</strong></p>
+                <ul style="margin:0; padding-left:1.15rem; display:flex; flex-direction:column; gap:0.35rem;">
+                  <li>Lisensi open-source menekan biaya infrastruktur web &amp; e-commerce.</li>
+                  <li>Integrasi matang dengan PHP, Node.js, Python, dan framework modern.</li>
+                  <li>Kombinasi <strong>Redis</strong> memangkas latensi sesi &amp; halaman populer hingga &lt; 1 ms.</li>
+                </ul>
+              </div>
+            </article>
+
+            <!-- Card 2: Keuangan & Perbankan -->
+            <article class="usecase-card" data-uc="2">
+              <div class="flex-between">
+                <div class="usecase-icon-box" style="background:var(--emerald-50); color:var(--emerald-700);">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="22" x2="21" y2="22"></line><line x1="6" y1="18" x2="6" y2="11"></line><line x1="10" y1="18" x2="10" y2="11"></line><line x1="14" y1="18" x2="14" y2="11"></line><line x1="18" y1="18" x2="18" y2="11"></line><polygon points="12 2 20 7 4 7"></polygon></svg>
+                </div>
+                <span class="category-tag tag-emerald" style="margin:0;">Sektor 02</span>
+              </div>
+
+              <div>
+                <h3 style="font-size:1.15rem; font-weight:800; color:var(--navy-900); margin:0 0 0.35rem;">Keuangan &amp; Perbankan</h3>
+                <div style="margin-bottom:0.5rem;">
+                  <span class="rec-chip" style="background:var(--navy-800); color:#fff;">Oracle Database</span>
+                  <span class="rec-chip" style="background:var(--navy-50); color:var(--navy-800); border:1px solid var(--navy-100);">MySQL InnoDB</span>
+                </div>
+              </div>
+
+              <div style="font-size:0.86rem; color:#334155; line-height:1.55; flex:1;">
+                <p style="margin:0 0 0.55rem;"><strong>Alasan Pemilihan:</strong></p>
+                <ul style="margin:0; padding-left:1.15rem; display:flex; flex-direction:column; gap:0.35rem;">
+                  <li>Menjamin konsistensi transaksi <strong>ACID</strong> mutlak agar saldo tidak pernah salah atau ganda.</li>
+                  <li>Keamanan berlapis (<strong>TDE, RBAC, Audit Trail</strong>) memenuhi regulasi audit finansial.</li>
+                  <li>Dukungan pemulihan bencana (<em>disaster recovery</em>) &amp; SLA enterprise teruji.</li>
+                </ul>
+              </div>
+            </article>
+
+            <!-- Card 3: Alat-Alat Kesehatan -->
+            <article class="usecase-card" data-uc="3">
+              <div class="flex-between">
+                <div class="usecase-icon-box" style="background:#f0fdfa; color:#0f766e;">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
+                </div>
+                <span class="category-tag tag-emerald" style="margin:0;">Sektor 03</span>
+              </div>
+
+              <div>
+                <h3 style="font-size:1.15rem; font-weight:800; color:var(--navy-900); margin:0 0 0.35rem;">Alat-Alat Kesehatan</h3>
+                <div style="margin-bottom:0.5rem;">
+                  <span class="rec-chip" style="background:var(--emerald-600); color:#fff;">Apache Cassandra</span>
+                  <span class="rec-chip" style="background:var(--navy-50); color:var(--navy-800); border:1px solid var(--navy-100);">MongoDB</span>
+                  <span class="rec-chip" style="background:#f1f5f9; color:#334155;">Redis Alert</span>
+                </div>
+              </div>
+
+              <div style="font-size:0.86rem; color:#334155; line-height:1.55; flex:1;">
+                <p style="margin:0 0 0.55rem;"><strong>Alasan Pemilihan:</strong></p>
+                <ul style="margin:0; padding-left:1.15rem; display:flex; flex-direction:column; gap:0.35rem;">
+                  <li><strong>Cassandra</strong> menjamin pemantauan sensor pasien 24/7 tanpa downtime (<em>No SPOF</em>).</li>
+                  <li><strong>MongoDB</strong> menampung rekam medis &amp; hasil diagnosa yang formatnya sangat beragam.</li>
+                  <li><strong>Redis</strong> memicu notifikasi darurat detak jantung/vital sign secara instan.</li>
+                </ul>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 9: KESIMPULAN & PENUTUP
+      ========================================================== -->
+      <section class="slide" data-slide="9" aria-label="Kesimpulan dan Penutup">
+        <div class="two-col">
+          <!-- Left: Kesimpulan Utama -->
+          <div class="panel" style="justify-content:space-between; gap:1rem;">
+            <div>
+              <span class="category-tag tag-emerald">Kesimpulan</span>
+              <h2 class="slide-title">Intisari Perbandingan</h2>
+              <p class="slide-subtitle">Tidak ada satu basis data yang sempurna untuk semua kebutuhan — arsitektur terbaik selalu selaras dengan tujuan sistem.</p>
+
+              <div style="display:flex; flex-direction:column; gap:0.7rem;">
+                <div class="summary-item">
+                  <div class="summary-num">1</div>
+                  <div style="font-size:0.87rem; line-height:1.5; color:#1e293b;">
+                    <strong>Pilih RDBMS (MySQL, Oracle, MariaDB)</strong> saat data terstruktur rapi, banyak relasi PK–FK, dan transaksi <strong>ACID</strong> menjadi syarat mutlak.
+                  </div>
+                </div>
+                <div class="summary-item">
+                  <div class="summary-num" style="background:var(--emerald-600);">2</div>
+                  <div style="font-size:0.87rem; line-height:1.5; color:#1e293b;">
+                    <strong>Pilih NoSQL (MongoDB, Redis, Cassandra)</strong> saat butuh skema fleksibel, latensi ultra-rendah (&lt; 1 ms), atau ketersediaan masif tanpa titik gagal tunggal.
+                  </div>
+                </div>
+                <div class="summary-item">
+                  <div class="summary-num" style="background:var(--navy-600);">3</div>
+                  <div style="font-size:0.87rem; line-height:1.5; color:#1e293b;">
+                    <strong>Pendekatan Hybrid (Polyglot Persistence):</strong> Sistem modern sering menggabungkan RDBMS untuk data inti dan Redis/NoSQL untuk performa &amp; skala.
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex; align-items:center; justify-content:space-between; padding-top:0.75rem; border-top:1px solid var(--border); flex-wrap:wrap; gap:0.75rem;">
+              <span style="font-size:0.8rem; color:var(--text-soft); font-weight:600;">Selesai &bull; 9 dari 9 Slide</span>
+              <button id="btnBackToFirst" type="button" class="btn btn-emerald">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+                Kembali ke Slide Pertama
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: Penutup & Identitas -->
+          <div class="visual-panel" style="background:linear-gradient(150deg, #0b1d35 0%, #133158 65%, #0c4a46 100%); color:#ffffff; border-color:#0b1d35; justify-content:space-between; padding:1.85rem;">
+            <div style="display:flex; align-items:center; justify-content:space-between;">
+              <span style="font-size:0.74rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:#6ee7b7; background:rgba(16,185,129,0.16); padding:0.3rem 0.72rem; border-radius:8px; border:1px solid rgba(110,231,183,0.28);">Penutup Presentasi</span>
+              <svg width="36" height="36" viewBox="0 0 40 40" fill="none">
+                <circle cx="20" cy="20" r="18" stroke="#34d399" stroke-width="1.8" stroke-dasharray="5 4" class="flow-line" />
+                <ellipse cx="20" cy="14" rx="8" ry="3" stroke="#ffffff" stroke-width="1.8" />
+                <path d="M12 14v12c0 1.66 3.58 3 8 3s8-1.34 8-3V14" stroke="#ffffff" stroke-width="1.8" />
+                <path d="M12 20c0 1.66 3.58 3 8 3s8-1.34 8-3" stroke="#6ee7b7" stroke-width="1.8" />
+              </svg>
+            </div>
+
+            <div style="margin:1.25rem 0;">
+              <h2 style="font-size:clamp(2rem, 3.1vw, 2.7rem); font-weight:800; letter-spacing:-0.03em; margin:0 0 0.55rem; color:#ffffff;">Terima Kasih</h2>
+              <p style="font-size:0.95rem; color:#cbd5e1; line-height:1.6; margin:0;">
+                Demikian presentasi <strong>Analisis &amp; Perbandingan 6 Aplikasi Basis Data</strong> untuk memenuhi tugas Ujian Akhir Semester (UAS) Mata Kuliah Basis Data.
+              </p>
+            </div>
+
+            <!-- Identitas Lengkap Penutup -->
+            <div style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.16); border-radius:15px; padding:1.15rem 1.25rem; backdrop-filter:blur(6px);">
+              <div class="identity-grid">
+                <div>
+                  <div class="id-label" style="color:#a7f3d0;">Nama</div>
+                  <div class="id-val">Taufik Rahman</div>
+                </div>
+                <div>
+                  <div class="id-label" style="color:#a7f3d0;">NIM</div>
+                  <div class="id-val font-mono">25210078</div>
+                </div>
+                <div>
+                  <div class="id-label" style="color:#a7f3d0;">Prodi</div>
+                  <div class="id-val">S1 Ilmu Komputer — Rombel B</div>
+                </div>
+                <div>
+                  <div class="id-label" style="color:#a7f3d0;">Kampus</div>
+                  <div class="id-val">Universitas Bina Bangsa Getsempena</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer Navigation Controls -->
+    <footer class="deck-footer">
+      <div class="kbd-hint">
+        <span>Navigasi Keyboard:</span>
+        <kbd>&larr;</kbd>
+        <kbd>&rarr;</kbd>
+        <span style="margin-left:0.35rem;">Layar Penuh:</span>
+        <kbd>F</kbd>
+      </div>
+
+      <div class="flex-row gap-2">
+        <button id="btnPrev" type="button" class="btn btn-outline">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          Prev
+        </button>
+        <button id="btnNext" type="button" class="btn btn-navy">
+          Next
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Pure Vanilla JavaScript (100% Offline Ready) -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* =======================================================
+         1. CORE SLIDE NAVIGATION, PROGRESS BAR & FULLSCREEN
+      ======================================================= */
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const totalSlides = slides.length;
+      let currentSlide = 1;
+
+      const progressFill = document.getElementById('progressFill');
+      const progressTrack = document.querySelector('.progress-track');
+      const slideCounter = document.getElementById('slideCounter');
+      const slideDotsContainer = document.getElementById('slideDots');
+      const btnPrev = document.getElementById('btnPrev');
+      const btnNext = document.getElementById('btnNext');
+      const btnFullscreen = document.getElementById('btnFullscreen');
+      const fsLabel = document.getElementById('fsLabel');
+      const btnBackToFirst = document.getElementById('btnBackToFirst');
+
+      const slideTitles = [
+        'Cover',
+        'MySQL',
+        'Oracle Database',
+        'MariaDB',
+        'MongoDB',
+        'Redis',
+        'Apache Cassandra',
+        'Rekomendasi Kasus',
+        'Kesimpulan & Penutup'
+      ];
+
+      // Build Dot Navigation
+      slideTitles.forEach((title, idx) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'slide-dot' + (idx === 0 ? ' active' : '');
+        dot.title = `${idx + 1}. ${title}`;
+        dot.setAttribute('aria-label', `Ke slide ${idx + 1}: ${title}`);
+        dot.addEventListener('click', () => goToSlide(idx + 1));
+        slideDotsContainer.appendChild(dot);
+      });
+
+      const dotEls = Array.from(slideDotsContainer.querySelectorAll('.slide-dot'));
+
+      function goToSlide(num) {
+        const target = Math.max(1, Math.min(totalSlides, num));
+        currentSlide = target;
+
+        slides.forEach((s, i) => {
+          s.classList.toggle('active', i + 1 === currentSlide);
+        });
+        dotEls.forEach((d, i) => {
+          d.classList.toggle('active', i + 1 === currentSlide);
+        });
+
+        const pct = (currentSlide / totalSlides) * 100;
+        progressFill.style.width = pct + '%';
+        progressTrack.setAttribute('aria-valuenow', String(currentSlide));
+
+        slideCounter.textContent =
+          String(currentSlide).padStart(2, '0') + ' / ' + String(totalSlides).padStart(2, '0');
+
+        btnPrev.disabled = currentSlide === 1;
+        btnNext.disabled = currentSlide === totalSlides;
+
+        // Re-sync slide-specific SVG geometry when activated
+        if (currentSlide === 2) {
+          requestAnimationFrame(() => drawMysqlConnectors(activeMysqlNim));
+        } else if (currentSlide === 7) {
+          renderCassandraCluster();
+        }
+      }
+
+      btnPrev.addEventListener('click', () => goToSlide(currentSlide - 1));
+      btnNext.addEventListener('click', () => goToSlide(currentSlide + 1));
+      btnBackToFirst.addEventListener('click', () => goToSlide(1));
+
+      // Keyboard Navigation (Left / Right / Home / End / F)
+      document.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea') return;
+
+        if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+          e.preventDefault();
+          goToSlide(currentSlide + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          goToSlide(currentSlide - 1);
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          goToSlide(1);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          goToSlide(totalSlides);
+        } else if (e.key === 'f' || e.key === 'F') {
+          e.preventDefault();
+          toggleFullscreen();
+        }
+      });
+
+      // Fullscreen Toggle
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      }
+      btnFullscreen.addEventListener('click', toggleFullscreen);
+      document.addEventListener('fullscreenchange', () => {
+        fsLabel.textContent = document.fullscreenElement ? 'Keluar FS' : 'Fullscreen';
+      });
+
+      /* =======================================================
+         2. SLIDE 1: COVER INTERACTIVE TAXONOMY
+      ======================================================= */
+      const coverFilterBtns = document.querySelectorAll('.cover-filter');
+      const rdbmsEls = document.querySelectorAll('.rdbms-branch, #pathRdbmsRoot');
+      const nosqlEls = document.querySelectorAll('.nosql-branch, #pathNosqlRoot');
+      const coverInsightBox = document.getElementById('coverInsightBox');
+
+      function applyCoverFilter(mode) {
+        coverFilterBtns.forEach((btn) => {
+          const isActive = btn.dataset.filter === mode;
+          btn.style.background = isActive ? (mode === 'nosql' ? '#059669' : '#102847') : '';
+          btn.style.color = isActive ? '#ffffff' : '';
+        });
+
+        rdbmsEls.forEach((el) => {
+          el.style.opacity = (mode === 'all' || mode === 'rdbms') ? '1' : '0.2';
+          el.style.transition = 'opacity 0.25s ease';
+        });
+        nosqlEls.forEach((el) => {
+          el.style.opacity = (mode === 'all' || mode === 'nosql') ? '1' : '0.2';
+          el.style.transition = 'opacity 0.25s ease';
+        });
+
+        if (mode === 'rdbms') {
+          coverInsightBox.innerHTML = '<strong>Relational (RDBMS):</strong> Menyimpan data dalam tabel terstruktur dengan relasi PK–FK, bahasa SQL standar, dan jaminan transaksi <strong>ACID</strong> yang ketat.';
+        } else if (mode === 'nosql') {
+          coverInsightBox.innerHTML = '<strong>Non-Relational (NoSQL):</strong> Menawarkan skema fleksibel (Document, Key-Value, Wide-Column), performa baca/tulis ultra-cepat, serta skalabilitas horizontal.';
+        } else {
+          coverInsightBox.innerHTML = '<strong>Ringkasan:</strong> RDBMS unggul pada integritas relasi &amp; transaksi ACID, sedangkan NoSQL dirancang untuk fleksibilitas skema, latensi ultra-rendah, dan ketersediaan terdistribusi.';
+        }
+      }
+
+      coverFilterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => applyCoverFilter(btn.dataset.filter));
+      });
+      document.querySelectorAll('[data-filter-click]').forEach((node) => {
+        node.addEventListener('click', () => applyCoverFilter(node.getAttribute('data-filter-click')));
+      });
+      document.querySelectorAll('[data-jump]').forEach((node) => {
+        node.addEventListener('click', () => goToSlide(Number(node.getAttribute('data-jump'))));
+      });
+
+      /* =======================================================
+         3. SLIDE 2: MYSQL PK & FK RELATION ANIMATION
+      ======================================================= */
+      let activeMysqlNim = '25210078';
+      const mhsRows = document.querySelectorAll('#mysqlRelationStage .db-row.selectable');
+      const krsRows = document.querySelectorAll('#mysqlRelationStage .krs-row');
+      const mysqlConnectorSvg = document.getElementById('mysqlConnectorSvg');
+      const mysqlSqlBox = document.getElementById('mysqlSqlBox');
+      const btnTestFkError = document.getElementById('btnTestFkError');
+
+      const mhsNames = {
+        '25210078': 'Taufik Rahman',
+        '25210042': 'Siti Aisyah',
+        '25210091': 'Budi Santoso'
+      };
+
+      function drawMysqlConnectors(nim) {
+        activeMysqlNim = nim;
+        let activePkRow = null;
+        mhsRows.forEach((r) => {
+          const isMatch = r.dataset.nim === nim;
+          r.classList.toggle('active-pk', isMatch);
+          if (isMatch) activePkRow = r;
+        });
+
+        const svgRect = mysqlConnectorSvg.getBoundingClientRect();
+        const svgH = svgRect.height > 20 ? svgRect.height : 210;
+        mysqlConnectorSvg.setAttribute('viewBox', `0 0 64 ${Math.round(svgH)}`);
+
+        const fallbackPkY = { '25210078': 76, '25210042': 114, '25210091': 152 };
+        const fallbackFkY = [66, 102, 138, 174];
+
+        const y1 = (activePkRow && svgRect.height > 20)
+          ? (activePkRow.getBoundingClientRect().top + activePkRow.getBoundingClientRect().height / 2 - svgRect.top)
+          : (fallbackPkY[nim] || 76);
+
+        let matchCount = 0;
+        let svgMarkup = '';
+        krsRows.forEach((row, idx) => {
+          const isMatch = row.dataset.fk === nim;
+          row.classList.toggle('active-fk', isMatch);
+          if (isMatch) {
+            matchCount++;
+            const rRect = row.getBoundingClientRect();
+            const y2 = (svgRect.height > 20 && rRect.height > 0)
+              ? (rRect.top + rRect.height / 2 - svgRect.top)
+              : fallbackFkY[idx];
+            svgMarkup += `
+              <path d="M 0 ${y1.toFixed(1)} C 32 ${y1.toFixed(1)}, 32 ${y2.toFixed(1)}, 64 ${y2.toFixed(1)}" fill="none" stroke="#10b981" stroke-width="2.6" class="flow-line-fast" />
+              <circle cx="4" cy="${y1.toFixed(1)}" r="4" fill="#16345b" />
+              <circle cx="60" cy="${y2.toFixed(1)}" r="4" fill="#059669" />
+            `;
+          }
+        });
+
+        mysqlConnectorSvg.innerHTML = svgMarkup;
+        mysqlSqlBox.innerHTML = `
+          <span style="color:#6ee7b7;">SELECT</span> m.nama, k.mata_kuliah <span style="color:#6ee7b7;">FROM</span> mahasiswa m <span style="color:#7dd3fc;">JOIN</span> krs k <span style="color:#6ee7b7;">ON</span> m.nim = k.nim <span style="color:#6ee7b7;">WHERE</span> m.nim = <span style="color:#fcd34d;">'${nim}'</span>;
+          <div style="color:#94a3b8; margin-top:0.2rem;">&rarr; ${matchCount} baris KRS terhubung ke <strong>${mhsNames[nim]}</strong> (Relasi 1:N valid).</div>
+        `;
+      }
+
+      window.addEventListener('resize', () => {
+        if (currentSlide === 2) drawMysqlConnectors(activeMysqlNim);
+      });
+
+      mhsRows.forEach((row) => {
+        row.addEventListener('click', () => drawMysqlConnectors(row.dataset.nim));
+      });
+
+      btnTestFkError.addEventListener('click', () => {
+        mysqlConnectorSvg.innerHTML = `
+          <path d="M 0 110 L 64 110" fill="none" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="4 4" />
+          <circle cx="32" cy="110" r="11" fill="#fef2f2" stroke="#dc2626" stroke-width="2" />
+          <text x="32" y="114" text-anchor="middle" fill="#dc2626" font-size="12" font-weight="800">&times;</text>
+        `;
+        mysqlSqlBox.innerHTML = `
+          <span style="color:#fca5a5;">INSERT INTO</span> krs (id_krs, nim, mata_kuliah) <span style="color:#fca5a5;">VALUES</span> ('K-99', <span style="color:#fcd34d;">'25219999'</span>, 'AI');
+          <div style="color:#f87171; margin-top:0.2rem;">ERROR 1452: Foreign Key constraint gagal! NIM '25219999' tidak ada di tabel mahasiswa.</div>
+        `;
+      });
+
+      drawMysqlConnectors('25210078');
+
+      /* =======================================================
+         4. SLIDE 3: ORACLE LAYERED SECURITY SIMULATION
+      ======================================================= */
+      const oraLayers = [
+        document.getElementById('oraLayer1'),
+        document.getElementById('oraLayer2'),
+        document.getElementById('oraLayer3')
+      ];
+      const oraBadges = [
+        document.getElementById('oraBadge1'),
+        document.getElementById('oraBadge2'),
+        document.getElementById('oraBadge3')
+      ];
+      const oraTdeText = document.getElementById('oraTdeText');
+      const oracleAuditLog = document.getElementById('oracleAuditLog');
+      const oracleStatusBadge = document.getElementById('oracleStatusBadge');
+      let oracleTimers = [];
+
+      function resetOracleVisual() {
+        oracleTimers.forEach((t) => clearTimeout(t));
+        oracleTimers = [];
+        oraLayers.forEach((l) => l.classList.remove('layer-active', 'layer-blocked'));
+        oraBadges.forEach((b, i) => {
+          b.style.background = '#f1f5f9';
+          b.style.color = '#475569';
+          b.style.borderColor = '#cbd5e1';
+          b.textContent = i === 2 ? 'Terenkripsi' : 'Menunggu';
+        });
+        oraTdeText.innerHTML = 'Mengenkripsi data secara otomatis saat tersimpan di disk (<em>data-at-rest</em>).';
+      }
+
+      function appendAudit(msg) {
+        const now = new Date();
+        const ts = now.toTimeString().slice(0, 8);
+        const line = document.createElement('div');
+        line.innerHTML = `<span style="color:#64748b;">[${ts}]</span> ${msg}`;
+        oracleAuditLog.appendChild(line);
+        oracleAuditLog.scrollTop = oracleAuditLog.scrollHeight;
+      }
+
+      function runOracleSim(isValid) {
+        resetOracleVisual();
+        oracleAuditLog.innerHTML = '';
+        oracleStatusBadge.textContent = 'Memproses...';
+
+        if (isValid) {
+          // Step 1: RBAC Pass
+          oracleTimers.push(setTimeout(() => {
+            oraLayers[0].classList.add('layer-active');
+            oraBadges[0].style.background = '#ecfdf5';
+            oraBadges[0].style.color = '#047857';
+            oraBadges[0].textContent = 'LOLOS RBAC';
+            appendAudit('<span style="color:#34d399;">RBAC_OK</span> user=taufik_dba role=FINANCE_ADMIN diizinkan.');
+          }, 150));
+
+          // Step 2: Audit Trail
+          oracleTimers.push(setTimeout(() => {
+            oraLayers[1].classList.add('layer-active');
+            oraBadges[1].style.background = '#ecfdf5';
+            oraBadges[1].style.color = '#047857';
+            oraBadges[1].textContent = 'TERCATAT';
+            appendAudit('<span style="color:#7dd3fc;">AUDIT_LOG</span> SELECT saldo FROM rekening WHERE id=1042.');
+          }, 800));
+
+          // Step 3: TDE Decrypt/Encrypt
+          oracleTimers.push(setTimeout(() => {
+            oraLayers[2].classList.add('layer-active');
+            oraBadges[2].style.background = '#059669';
+            oraBadges[2].style.color = '#ffffff';
+            oraBadges[2].textContent = 'AES-256 AKTIF';
+            oraTdeText.innerHTML = '<span class="font-mono" style="color:#047857;">Ciphertext 0x9F4A..E2B1 &harr; Plaintext aman di memori.</span>';
+            appendAudit('<span style="color:#fcd34d;">TDE_AES256</span> Dekripsi transparan sukses. Akses selesai.');
+            oracleStatusBadge.textContent = 'Akses Aman (3/3)';
+          }, 1500));
+        } else {
+          // Blocked at Layer 1
+          oracleTimers.push(setTimeout(() => {
+            oraLayers[0].classList.add('layer-blocked');
+            oraBadges[0].style.background = '#fef2f2';
+            oraBadges[0].style.color = '#dc2626';
+            oraBadges[0].style.borderColor = '#fecaca';
+            oraBadges[0].textContent = 'DITOLAK';
+            appendAudit('<span style="color:#f87171;">RBAC_DENIED</span> user=guest_unknown mencoba DROP TABLE rekening!');
+          }, 180));
+
+          oracleTimers.push(setTimeout(() => {
+            oraLayers[1].classList.add('layer-blocked');
+            oraBadges[1].style.background = '#fef2f2';
+            oraBadges[1].style.color = '#dc2626';
+            oraBadges[1].style.borderColor = '#fecaca';
+            oraBadges[1].textContent = 'ALERT LOG';
+            appendAudit('<span style="color:#fbbf24;">AUDIT_ALERT</span> Percobaan intrusi dicatat &amp; koneksi diputus sebelum menyentuh storage TDE.');
+            oracleStatusBadge.textContent = 'Intrusi Diblokir';
+          }, 850));
+        }
+      }
+
+      document.getElementById('btnOracleValid').addEventListener('click', () => runOracleSim(true));
+      document.getElementById('btnOracleIntruder').addEventListener('click', () => runOracleSim(false));
+
+      /* =======================================================
+         5. SLIDE 4: MARIADB OPTIMIZER & PERFORMANCE BARS
+      ======================================================= */
+      const optStages = [
+        { el: document.getElementById('opt1'), text: '<strong>Step 1 (SQL Parser):</strong> Memvalidasi sintaks SQL dan mengubahnya menjadi pohon eksekusi (parse tree).' },
+        { el: document.getElementById('opt2'), text: '<strong>Step 2 (Cost-Based Optimizer):</strong> Memilih indeks terbaik, Hash Join, dan optimasi subquery secara otomatis.' },
+        { el: document.getElementById('opt3'), text: '<strong>Step 3 (Thread Pool):</strong> Mengelola ribuan koneksi serentak secara efisien tanpa membebani CPU.' },
+        { el: document.getElementById('opt4'), text: '<strong>Step 4 (Storage Engine Aria/InnoDB):</strong> Mengembalikan hasil query dengan throughput tinggi &amp; latensi stabil.' }
+      ];
+      const optDesc = document.getElementById('optDesc');
+      let optTimer = null;
+
+      function runOptimizerFlow() {
+        if (optTimer) clearInterval(optTimer);
+        let idx = 0;
+        const activate = (i) => {
+          optStages.forEach((s, k) => s.el.classList.toggle('running', k === i));
+          optDesc.innerHTML = optStages[i].text;
+        };
+        activate(0);
+        optTimer = setInterval(() => {
+          idx++;
+          if (idx >= optStages.length) {
+            clearInterval(optTimer);
+            optTimer = null;
+            return;
+          }
+          activate(idx);
+        }, 620);
+      }
+
+      document.getElementById('btnRunOptimizer').addEventListener('click', runOptimizerFlow);
+
+      const benchData = {
+        concurrency: [
+          { w: '94%', label: '94% (18.400 QPS)' },
+          { w: '66%', label: '66% (12.900 QPS)' },
+          { w: '28%', label: '28% (5.400 QPS)' }
+        ],
+        subquery: [
+          { w: '91%', label: '91% (1.8 ms/query)' },
+          { w: '58%', label: '58% (3.4 ms/query)' },
+          { w: '22%', label: '22% (9.6 ms/query)' }
+        ]
+      };
+
+      const mariaBenchBtns = document.querySelectorAll('.maria-bench');
+      mariaBenchBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const mode = btn.dataset.bench;
+          mariaBenchBtns.forEach((b) => {
+            const act = b.dataset.bench === mode;
+            b.style.background = act ? '#059669' : '';
+            b.style.color = act ? '#ffffff' : '';
+          });
+          const rows = benchData[mode];
+          document.getElementById('mariaBar1').style.width = rows[0].w;
+          document.getElementById('mariaVal1').textContent = rows[0].label;
+          document.getElementById('mariaBar2').style.width = rows[1].w;
+          document.getElementById('mariaVal2').textContent = rows[1].label;
+          document.getElementById('mariaBar3').style.width = rows[2].w;
+          document.getElementById('mariaVal3').textContent = rows[2].label;
+        });
+      });
+
+      /* =======================================================
+         6. SLIDE 5: MONGODB DYNAMIC JSON/BSON BUILDER
+      ======================================================= */
+      const initialMongoDoc = [
+        { key: '_id', val: 'ObjectId("6758a1f2c90b")', raw: '6758a1f2c90b', kind: 'str' },
+        { key: 'nim', val: '"25210078"', raw: '25210078', kind: 'str' },
+        { key: 'nama', val: '"Taufik Rahman"', raw: 'Taufik Rahman', kind: 'str' },
+        { key: 'prodi', val: '"S1 Ilmu Komputer"', raw: 'S1 Ilmu Komputer', kind: 'str' }
+      ];
+      let mongoFields = initialMongoDoc.map((f) => ({ ...f }));
+      const mongoJsonViewer = document.getElementById('mongoJsonViewer');
+      const mongoBsonSize = document.getElementById('mongoBsonSize');
+      const mongoStatusMsg = document.getElementById('mongoStatusMsg');
+
+      function escapeHtml(str) {
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function renderMongoDoc(highlightKey) {
+        let html = '<div class="json-line"><span class="j-punct">{</span></div>';
+        let byteEstimate = 18;
+
+        mongoFields.forEach((f, idx) => {
+          const comma = idx < mongoFields.length - 1 ? '<span class="j-punct">,</span>' : '';
+          const valClass = f.kind === 'num' || f.kind === 'bool' ? 'j-num' : 'j-str';
+          const isNew = highlightKey && f.key === highlightKey ? ' newly-added' : '';
+          byteEstimate += f.key.length + String(f.val).length + 12;
+
+          html += `<div class="json-line${isNew}">&nbsp;&nbsp;<span class="j-key">"${escapeHtml(f.key)}"</span><span class="j-punct">: </span><span class="${valClass}">${escapeHtml(f.val)}</span>${comma}</div>`;
+        });
+
+        html += '<div class="json-line"><span class="j-punct">}</span></div>';
+        mongoJsonViewer.innerHTML = html;
+        mongoBsonSize.textContent = `BSON: ${byteEstimate} bytes (${mongoFields.length} field)`;
+      }
+
+      function addMongoField(key, formattedVal, kind) {
+        const cleanKey = key.trim().replace(/[^a-zA-Z0-9_]/g, '_');
+        if (!cleanKey) return;
+
+        const existing = mongoFields.find((f) => f.key === cleanKey);
+        if (existing) {
+          existing.val = formattedVal;
+          existing.kind = kind;
+        } else {
+          mongoFields.push({ key: cleanKey, val: formattedVal, kind });
+        }
+
+        renderMongoDoc(cleanKey);
+        mongoStatusMsg.innerHTML = `Field <code>"${escapeHtml(cleanKey)}"</code> berhasil ditambahkan secara dinamis ke dokumen BSON — tanpa migrasi skema!`;
+      }
+
+      document.querySelectorAll('.mongo-add-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const k = btn.dataset.key;
+          const t = btn.dataset.type;
+          const v = btn.dataset.val;
+          if (t === 'number' || t === 'bool') {
+            addMongoField(k, v, 'num');
+          } else {
+            addMongoField(k, v, 'str');
+          }
+        });
+      });
+
+      document.getElementById('btnMongoCustomAdd').addEventListener('click', () => {
+        const keyInput = document.getElementById('mongoCustomKey');
+        const valInput = document.getElementById('mongoCustomVal');
+        const k = keyInput.value.trim();
+        const rawV = valInput.value.trim();
+        if (!k || !rawV) {
+          mongoStatusMsg.textContent = 'Isi nama field dan nilainya terlebih dahulu.';
+          return;
+        }
+        const isNum = !isNaN(Number(rawV)) && rawV !== '';
+        const formatted = isNum ? rawV : `"${rawV}"`;
+        addMongoField(k, formatted, isNum ? 'num' : 'str');
+        keyInput.value = '';
+        valInput.value = '';
+      });
+
+      document.getElementById('btnMongoReset').addEventListener('click', () => {
+        mongoFields = initialMongoDoc.map((f) => ({ ...f }));
+        renderMongoDoc(null);
+        mongoStatusMsg.innerHTML = 'Dokumen dikembalikan ke struktur awal (4 field inti).';
+      });
+
+      renderMongoDoc(null);
+
+      /* =======================================================
+         7. SLIDE 6: REDIS IN-MEMORY RAM LATENCY ANIMATION
+      ======================================================= */
+      const redisPacket = document.getElementById('redisPacket');
+      const redisLatencyPill = document.getElementById('redisLatencyPill');
+      const redisLog = document.getElementById('redisLog');
+      const ramSlot1 = document.getElementById('ramSlot1');
+      const ramSlot3 = document.getElementById('ramSlot3');
+      const ramSlot3Val = document.getElementById('ramSlot3Val');
+      const ramSlot3Ttl = document.getElementById('ramSlot3Ttl');
+      let laporanCached = false;
+
+      function animateRedisPacket(isRam, onDone) {
+        const startX = 118, startY = isRam ? 88 : 96;
+        const endX = 268, endY = isRam ? 48 : 134;
+        const duration = isRam ? 220 : 880;
+        const startTime = performance.now();
+
+        redisPacket.setAttribute('fill', isRam ? '#059669' : '#1c4170');
+        redisPacket.setAttribute('opacity', '1');
+
+        function step(now) {
+          const t = Math.min(1, (now - startTime) / duration);
+          const x = startX + (endX - startX) * t;
+          const y = startY + (endY - startY) * (t * t * (3 - 2 * t));
+          redisPacket.setAttribute('cx', x.toFixed(1));
+          redisPacket.setAttribute('cy', y.toFixed(1));
+
+          if (t < 1) {
+            requestAnimationFrame(step);
+          } else {
+            redisPacket.setAttribute('opacity', '0');
+            if (onDone) onDone();
+          }
+        }
+        requestAnimationFrame(step);
+      }
+
+      document.getElementById('btnRedisHit').addEventListener('click', () => {
+        ramSlot1.classList.remove('hit');
+        animateRedisPacket(true, () => {
+          ramSlot1.classList.add('hit');
+          const lat = (0.21 + Math.random() * 0.14).toFixed(2);
+          redisLatencyPill.textContent = `${lat} ms`;
+          redisLatencyPill.style.background = '#ecfdf5';
+          redisLatencyPill.style.color = '#047857';
+          redisLog.innerHTML = `<span style="color:#34d399;">CACHE HIT (RAM)</span> &bull; GET session:25210078 &rarr; "Taufik Rahman" dalam <strong style="color:#6ee7b7;">${lat} ms</strong>!`;
+        });
+      });
+
+      document.getElementById('btnRedisMiss').addEventListener('click', () => {
+        if (!laporanCached) {
+          redisLatencyPill.textContent = 'Mengakses Disk...';
+          animateRedisPacket(false, () => {
+            laporanCached = true;
+            ramSlot3.classList.add('hit');
+            ramSlot3Val.textContent = '"Nilai_UAS_A"';
+            ramSlot3Val.style.color = '#047857';
+            ramSlot3Ttl.textContent = 'TTL: 600s • Cached!';
+            redisLatencyPill.textContent = '41.8 ms (Disk) -> Cached';
+            redisLatencyPill.style.background = '#fff7ed';
+            redisLatencyPill.style.color = '#c2410c';
+            redisLog.innerHTML = `<span style="color:#fbbf24;">CACHE MISS</span> &bull; Ambil dari Disk (<strong>41.8 ms</strong>), lalu simpan ke RAM. Klik lagi untuk merasakan kecepatan &lt; 1 ms!`;
+          });
+        } else {
+          animateRedisPacket(true, () => {
+            const lat = (0.24 + Math.random() * 0.12).toFixed(2);
+            redisLatencyPill.textContent = `${lat} ms`;
+            redisLatencyPill.style.background = '#ecfdf5';
+            redisLatencyPill.style.color = '#047857';
+            redisLog.innerHTML = `<span style="color:#34d399;">CACHE HIT (RAM)</span> &bull; GET laporan:uas &rarr; "Nilai_UAS_A" kini hanya <strong style="color:#6ee7b7;">${lat} ms</strong> (170x lebih cepat)!`;
+          });
+        }
+      });
+
+      /* =======================================================
+         8. SLIDE 7: APACHE CASSANDRA 4-NODE CLUSTER FAILOVER
+      ======================================================= */
+      const cassNodes = [
+        { id: 0, name: 'Node 1', x: 274, y: 122, alive: true },
+        { id: 1, name: 'Node 2', x: 356, y: 40, alive: true },
+        { id: 2, name: 'Node 3', x: 438, y: 122, alive: true },
+        { id: 3, name: 'Node 4', x: 356, y: 204, alive: true }
+      ];
+
+      const cassClientRoute = document.getElementById('cassClientRoute');
+      const cassLinksGroup = document.getElementById('cassLinksGroup');
+      const cassUptimeBadge = document.getElementById('cassUptimeBadge');
+      const cassStatusBox = document.getElementById('cassStatusBox');
+
+      function renderCassandraCluster() {
+        const aliveNodes = cassNodes.filter((n) => n.alive);
+        const coordinator = aliveNodes[0] || null;
+
+        // Update each node visual
+        cassNodes.forEach((n) => {
+          const g = document.getElementById(`cassNode${n.id}`);
+          const circle = g.querySelector('.node-circle');
+          const pulse = g.querySelector('.node-pulse');
+          const txt = g.querySelector('.node-status-txt');
+
+          if (n.alive) {
+            circle.setAttribute('stroke', coordinator && coordinator.id === n.id ? '#0b1d35' : '#059669');
+            circle.setAttribute('fill', '#ffffff');
+            pulse.setAttribute('fill', '#10b981');
+            pulse.style.display = 'block';
+            txt.textContent = (coordinator && coordinator.id === n.id) ? 'ACTIVE' : 'REPLICA';
+            txt.setAttribute('fill', '#059669');
+          } else {
+            circle.setAttribute('stroke', '#dc2626');
+            circle.setAttribute('fill', '#fef2f2');
+            pulse.style.display = 'none';
+            txt.textContent = 'OFFLINE';
+            txt.setAttribute('fill', '#dc2626');
+          }
+        });
+
+        // Update Client-to-Coordinator Route + Replication Links
+        let linksHtml = '';
+        if (coordinator) {
+          const targetX = coordinator.x - 24;
+          const targetY = coordinator.y;
+          cassClientRoute.setAttribute('d', `M 114 122 C 175 122, 185 ${targetY}, ${targetX} ${targetY}`);
+          cassClientRoute.setAttribute('stroke', '#10b981');
+          cassClientRoute.style.opacity = '1';
+
+          // Connect coordinator to other alive replicas
+          aliveNodes.slice(1).forEach((rep) => {
+            linksHtml += `<line x1="${coordinator.x}" y1="${coordinator.y}" x2="${rep.x}" y2="${rep.y}" stroke="#10b981" stroke-width="2.4" class="flow-line" />`;
+          });
+        } else {
+          cassClientRoute.style.opacity = '0.15';
+        }
+        cassLinksGroup.innerHTML = linksHtml;
+
+        // Update Badges & Explanation
+        const deadNodes = cassNodes.filter((n) => !n.alive);
+        if (deadNodes.length === 0) {
+          cassUptimeBadge.textContent = '4/4 Node Aktif • 100% Uptime';
+          cassUptimeBadge.style.background = '#ecfdf5';
+          cassUptimeBadge.style.color = '#047857';
+          cassStatusBox.style.background = '#ecfdf5';
+          cassStatusBox.style.borderColor = '#d1fae5';
+          cassStatusBox.style.color = '#047857';
+          cassStatusBox.innerHTML = '<strong>Cluster Sehat (4/4):</strong> Client terhubung ke <strong>Node 1</strong> dengan replikasi aktif ke 3 node lainnya. Klik <strong>"Simulasi Node Mati"</strong> untuk menguji failover otomatis.';
+        } else if (aliveNodes.length >= 1) {
+          const deadNames = deadNodes.map((n) => n.name).join(', ');
+          const repNames = aliveNodes.slice(1).map((n) => n.name).join(' & ') || 'dirinya sendiri';
+          cassUptimeBadge.textContent = `${aliveNodes.length}/4 Node Aktif • Tetap Online!`;
+          cassUptimeBadge.style.background = '#fff7ed';
+          cassUptimeBadge.style.color = '#c2410c';
+          cassStatusBox.style.background = '#ecfdf5';
+          cassStatusBox.style.borderColor = '#a7f3d0';
+          cassStatusBox.style.color = '#065f46';
+          cassStatusBox.innerHTML = `<strong>Failover Otomatis Berhasil (No SPOF)!</strong> ${deadNames} mati &rarr; trafik langsung dialihkan ke <strong>${coordinator.name}</strong> &amp; replika <strong>${repNames}</strong> tanpa downtime.`;
+        } else {
+          cassUptimeBadge.textContent = '0/4 Node Aktif';
+          cassUptimeBadge.style.background = '#fef2f2';
+          cassUptimeBadge.style.color = '#dc2626';
+          cassStatusBox.style.background = '#fef2f2';
+          cassStatusBox.style.borderColor = '#fecaca';
+          cassStatusBox.style.color = '#991b1b';
+          cassStatusBox.innerHTML = 'Semua node sedang dimatikan. Klik <strong>Pulihkan Semua Node</strong> untuk mengaktifkan kembali cluster.';
+        }
+      }
+
+      document.getElementById('btnKillNode').addEventListener('click', () => {
+        const alive = cassNodes.filter((n) => n.alive);
+        if (alive.length > 1) {
+          alive[0].alive = false; // Kill current active node so rerouting is dramatic & unmistakable!
+          renderCassandraCluster();
+        } else if (alive.length === 1) {
+          // Keep at least 1 alive or reset cycle cleanly
+          cassNodes.forEach((n) => (n.alive = true));
+          cassNodes[0].alive = false;
+          renderCassandraCluster();
+        }
+      });
+
+      document.getElementById('btnRestoreNodes').addEventListener('click', () => {
+        cassNodes.forEach((n) => (n.alive = true));
+        renderCassandraCluster();
+      });
+
+      document.querySelectorAll('.cass-node-group').forEach((g) => {
+        g.addEventListener('click', () => {
+          const id = Number(g.dataset.node);
+          cassNodes[id].alive = !cassNodes[id].alive;
+          renderCassandraCluster();
+        });
+      });
+
+      renderCassandraCluster();
+
+      /* =======================================================
+         9. SLIDE 8: USE CASE CARD SPOTLIGHT
+      ======================================================= */
+      const ucCards = document.querySelectorAll('.usecase-card');
+      ucCards.forEach((card) => {
+        card.addEventListener('click', () => {
+          ucCards.forEach((c) => c.classList.remove('focused'));
+          card.classList.add('focused');
+        });
+      });
+
+      // Initialize Slide 1
+      goToSlide(1);
+    })();
+  </script>
+</body>
+</html>
